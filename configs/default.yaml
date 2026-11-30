@@ -1,0 +1,33 @@
+# Bütün deneylerin ortak ayarları. Yöntem dosyaları (ppo.yaml, dqn.yaml...) bunun üstüne yazar.
+game:
+  character: IRONCLAD
+  ascension: 0
+env:
+  id: StsAct1-v0
+  max_hand: 10
+  max_enemies: 5
+  max_potions: 3
+  max_select: 10
+  priv_top_k: 5
+reward:
+  win_base: 1.0
+  hp_term: 1.0
+  beta: 2.0
+  loss: -2.0
+  measure_after_burning_blood: true
+curriculum:
+  phase1_fraction: 0.70
+  phase2_fraction: 0.30
+  oversample_elite_boss: true
+train:
+  total_steps: 1000000
+  gamma: 0.99
+  n_seeds: 5
+eval:
+  seeds_file: configs/seeds.json
+  val_every_steps: 50000
+  deterministic: true
+  real_game_runs: 15
+logging:
+  tensorboard: true
+  runs_dir: runs

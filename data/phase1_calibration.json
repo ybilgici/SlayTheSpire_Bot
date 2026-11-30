@@ -1,0 +1,13 @@
+{
+ "overrides": {
+  "loss_easy": 4.126728110599078,
+  "loss_hard": 14.44140625,
+  "loss_elite": 47.08791208791209
+ },
+ "samples": {
+  "normal_easy": 868,
+  "elite": 455,
+  "normal_hard": 512
+ },
+ "calib_runs": 300
+}

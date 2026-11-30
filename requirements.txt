@@ -1,0 +1,11 @@
+# İlk kurulumdan sonra sürümleri sabitleyin:  pip freeze > requirements.lock  (ve commit'leyin)
+numpy
+pyyaml
+gymnasium
+torch
+stable-baselines3
+sb3-contrib
+tensorboard
+pytest
+# Sadece gerçek oyun makinesinde (Windows):
+# spirecomm @ git+https://github.com/ForgottenArbiter/spirecomm.git

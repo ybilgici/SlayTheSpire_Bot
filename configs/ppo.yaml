@@ -1,0 +1,15 @@
+# Yöntem A: MaskablePPO, simetrik critic (actor ve critic aynı gözlemi görür)
+method: ppo
+asymmetric_critic: false
+
+ppo:
+  learning_rate: 3.0e-4
+  n_steps: 2048
+  batch_size: 64
+  n_epochs: 10
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.01          # Karar 5: c2 sabit
+  vf_coef: 0.5
+  n_envs: 8               # SubprocVecEnv (hile önleme 4: simülatör ayrı işlemde)
+  net_arch: [256, 256]
