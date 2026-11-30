@@ -218,3 +218,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- SlayTheSpire_Bot ---
+# derleme çıktısı (her makinede ayrı derlenir)
+sts_lightspeed/build/
+# eğitim çıktıları (Drive'da toplanır, git'te değil)
+runs/*
+!runs/.gitkeep
+logs/*
+!logs/.gitkeep
+*.pt
+# işletim sistemi / editör
+.DS_Store
+Thumbs.db
+.idea/
+.obsidian/

@@ -1,0 +1,17 @@
+# Yöntem B: kendi maskeli DQN'imiz (Karar 6)
+method: dqn
+
+dqn:
+  learning_rate: 1.0e-4
+  buffer_size: 200000
+  batch_size: 64
+  learning_starts: 10000
+  train_freq: 4
+  target_update_steps: 5000
+  huber_loss: true
+  grad_clip: 10.0
+  net_arch: [256, 256]
+  # Karar 5, şablonun formülü: eps_k = max(eps_min, eps0 * d^k), k = episode
+  eps0: 1.0
+  eps_min: 0.05
+  d: null                 # null -> faz 1 episode'larının %10'unda eps_min'e inecek şekilde hesaplanır
