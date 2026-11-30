@@ -1,17 +1,15 @@
-# Yöntem B: kendi maskeli DQN'imiz (Karar 6)
-method: dqn
-
-dqn:
-  learning_rate: 1.0e-4
-  buffer_size: 200000
-  batch_size: 64
-  learning_starts: 10000
-  train_freq: 4
-  target_update_steps: 5000
-  huber_loss: true
-  grad_clip: 10.0
-  net_arch: [256, 256]
-  # Karar 5, şablonun formülü: eps_k = max(eps_min, eps0 * d^k), k = episode
-  eps0: 1.0
-  eps_min: 0.05
-  d: null                 # null -> faz 1 episode'larının %10'unda eps_min'e inecek şekilde hesaplanır
+# Initial mock development settings; validation-only, not a tuned final protocol.
+total_steps: 1000000
+val_every_steps: 50000
+learning_rate: 0.0003
+gamma: 0.99
+hidden_sizes: [128, 128]
+buffer_capacity: 10000
+batch_size: 64
+learning_starts: 1000
+train_freq: 4
+gradient_steps: 1
+target_update_interval: 1000  # optimizer updates
+max_grad_norm: 10.0
+# null: phase-1 ceil(total_steps / steps_per_combat). Resume preserves saved N1.
+phase1_episodes: null
