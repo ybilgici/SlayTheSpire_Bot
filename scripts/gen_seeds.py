@@ -1,7 +1,7 @@
 """Sabit validasyon (50) ve test (200) seed'lerini üretir. BİR KEZ çalıştırılır, sonuç repoya
 commit'lenir; herkes aynı dosyayı kullanır. Eğitim seed'leri her episode rastgele çekilir ve
 bu listelerdeki seed'ler hariç tutulur (stsbot/seeds.py).
-    python scripts/gen_seeds.py
+    python scripts/gen_seeds.py Ege Öznehir
 """
 import json
 import os
