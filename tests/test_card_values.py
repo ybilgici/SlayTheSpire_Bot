@@ -48,6 +48,7 @@ def test_sampling_reproducible():
 def test_mock_null_control():
     model, stats, rows = measure(MockNullEvaluator(), contexts()[:2], ['BASH','ANGER'])
     assert model == {'BASH':0.,'ANGER':0.}
+    assert all(item['paired_std'] == 0 for item in stats.values())
     assert len(rows) == 4
 
 
@@ -59,7 +60,7 @@ def test_invalid_cards(cards):
 
 def test_invalid_reward():
     class Invalid:
-        def evaluate(self, *args):
+        def evaluate(self, *_args):
             return np.nan
     with pytest.raises(ValueError, match='Nonfinite'):
         measure(Invalid(), contexts(), ['BASH'])

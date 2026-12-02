@@ -5,6 +5,7 @@ from its root, with its dependencies installed in the selected Python environmen
 It imports the team's `stsbot.interfaces`, `vocab`, `actions`, and `mock_env`
 directly; no sibling workspace or external `contract/` directory is needed.
 The frozen interface files and simulator-owned files are unchanged.
+Use [Project_map.md](../Project_map.md) for source ownership, entry points and tests.
 
 ## Current scope
 
@@ -40,7 +41,7 @@ Adapters still need to be connected to the team's actual simulator.
 
 ## Remaining work
 
-1. Build `slaythespire` locally as described in the main README and run all team tests.
+1. Other machines must build `slaythespire` locally and run all team tests; this Mac is verified below.
 2. Connect training and evaluation to StsAct1Env, phase-1 starts and team seed lists.
 3. Verify each method with one real pilot; measure speed and freeze step/epsilon budgets.
 4. Connect real measurement adapters and heuristic baseline; calibrate HP/card/planner files.

@@ -76,6 +76,7 @@ def measure(evaluator, contexts, cards):
 class MockNullEvaluator:
     """Explicit null control: MockStsEnv has no deck/card intervention."""
     def evaluate(self, context, added_card, seed):
+        del context, added_card  # Mock has no deck/card intervention.
         return run_episodes('random', 1, seed, [seed])[0]['reward']
 
 
