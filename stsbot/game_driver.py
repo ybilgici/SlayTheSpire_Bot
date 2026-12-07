@@ -26,11 +26,18 @@ def encounter_type(room: str) -> str:
 
 
 class GameDriver:
-    def __init__(self, seed: int, ascension: int = 0, planner_overrides: Optional[dict] = None):
+    def __init__(self, seed: int, ascension: int = 0, planner_overrides: Optional[dict] = None,
+                 hp_model: Optional[dict] = None, planner_config: Optional[dict] = None,
+                 card_values: Optional[dict] = None):
         """planner_overrides: ProjectedParams alanlarının üstüne yazılacak değerler (sadece veri
-        toplamada kalibrasyon için; normal kullanımda None)."""
+        toplamada kalibrasyon için; normal kullanımda None).
+        hp_model / planner_config: data/hp_loss_model.json ve configs/planner.yaml yerine
+        kullanılacak değerler (ölçüm araçları için; normal kullanımda None -> dosyalar)."""
         self.seed = seed
         self.planner_overrides = planner_overrides or {}
+        self.hp_model, self.planner_config = hp_model, planner_config
+        self.card_values = card_values              # None -> data/card_values.json
+        self.offers: List[List[str]] = []           # görülen kart ödülü teklifleri (ölçümler için)
         self.gc = sts.GameContext(sts.CharacterClass.IRONCLAD, seed, ascension)
         self.trace: List[tuple] = []
         self.stats = {"elites": 0, "rests": 0, "smiths": 0, "fights": 0}
@@ -102,7 +109,8 @@ class GameDriver:
         if REWARD_CARD in by_type and info["floor"] not in self._taken_card_floor:
             self._taken_card_floor.add(info["floor"])
             offered = [n for n, _ in info["card_rewards"][0]]
-            pick = card_pick.pick_card(offered, self.deck_names())
+            self.offers.append(offered)
+            pick = card_pick.pick_card(offered, self.deck_names(), self.card_values)
             if pick is not None:
                 for bits, _, i1, i2, _ in by_type[REWARD_CARD]:
                     if i1 == 0 and i2 == pick:
@@ -117,9 +125,9 @@ class GameDriver:
             i = campfire.smith_target(names)
         elif kind in ("REMOVE", "TRANSFORM", "TRANSFORM_UPGRADE", "BONFIRE_SPIRITS"):
             i = min(range(len(names)), key=lambda k: (_WORST.index(names[k]) if names[k] in _WORST else len(_WORST),
-                                                      card_pick.card_value(names[k])))
+                                                      card_pick.card_value(names[k], self.card_values)))
         elif kind in ("DUPLICATE", "OBTAIN"):
-            i = max(range(len(names)), key=lambda k: card_pick.card_value(names[k]))
+            i = max(range(len(names)), key=lambda k: card_pick.card_value(names[k], self.card_values))
         else:
             i = 0
         for bits, _, i1, _, _ in acts:
@@ -133,7 +141,8 @@ class GameDriver:
         if self._graph is None:
             self._graph = rp.from_game_map(sts.game_map(self.gc))
         cur = None if info["map_y"] < 0 else (info["map_x"], info["map_y"])
-        params = rp.load_projected_params(cards_added=max(0, len(info["deck"]) - STARTER_DECK_SIZE))
+        params = rp.load_projected_params(cards_added=max(0, len(info["deck"]) - STARTER_DECK_SIZE),
+                                          hp_model=self.hp_model, planner=self.planner_config)
         for k, v in self.planner_overrides.items():
             setattr(params, k, v)
         fights = self.stats["fights"]

@@ -516,18 +516,20 @@ def from_game_map(d: dict) -> MapGraph:
     return MapGraph(rooms, children, starts)
 
 
-def load_projected_params(cards_added: int = 0) -> ProjectedParams:
+def load_projected_params(cards_added: int = 0, hp_model: Optional[dict] = None,
+                          planner: Optional[dict] = None) -> ProjectedParams:
     """configs/planner.yaml (A6 grid search: boss_hp_frac, relic_value) ve
     data/hp_loss_model.json (karar 11C: kayıp = a + b * alınan kart sayısı) varsa onlarla;
-    yoksa varsayılan değerlerle."""
+    yoksa varsayılan değerlerle. hp_model / planner verilirse dosyalar yerine onlar kullanılır
+    (ölçüm araçları aday değerleri dosyaya yazmadan denemek için)."""
     from stsbot.rules._data import load_json, load_yaml
     p = ProjectedParams()
-    planner = load_yaml("configs/planner.yaml") or {}
+    planner = planner if planner is not None else (load_yaml("configs/planner.yaml") or {})
     if "boss_hp_frac" in planner:
         p.boss_hp_frac = float(planner["boss_hp_frac"])
     if "relic_value" in planner:
         p.relic_value = float(planner["relic_value"])
-    model = load_json("data/hp_loss_model.json") or {}
+    model = hp_model if hp_model is not None else (load_json("data/hp_loss_model.json") or {})
     for key, attr in [("normal_easy", "loss_easy"), ("normal_hard", "loss_hard"), ("elite", "loss_elite")]:
         if key in model:
             m = model[key]
