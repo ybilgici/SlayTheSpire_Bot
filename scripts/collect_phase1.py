@@ -83,17 +83,23 @@ def main():
     ap.add_argument("--elite", type=int, default=5000)
     ap.add_argument("--boss", type=int, default=5000)
     ap.add_argument("--calib-runs", type=int, default=300)
+    ap.add_argument("--force-calib", action="store_true", help="HP modeli olsa da kalibrasyon yap")
     ap.add_argument("--max-runs", type=int, default=30000)
     ap.add_argument("--seed", type=int, default=12345, help="eğitim seed örnekleyicisinin seed'i")
     ap.add_argument("--out", default=os.path.join(ROOT, "data", "phase1_starts.json.gz"))
     args = ap.parse_args()
 
     t0 = time.time()
-    overrides, counts = calibrate(args.calib_runs, args.seed + 1)
     os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
-    with open(os.path.join(ROOT, "data", "phase1_calibration.json"), "w") as f:
-        json.dump({"overrides": overrides, "samples": counts, "calib_runs": args.calib_runs}, f, indent=1)
-    print(f"kalibrasyon ({args.calib_runs} run): {overrides}")
+    if os.path.exists(os.path.join(ROOT, "data", "hp_loss_model.json")) and not args.force_calib:
+        # ölçülmüş HP modeli var (scripts/run_measurements.py): planlayıcı onu kullanır, kalibrasyon yok
+        overrides = {}
+        print("data/hp_loss_model.json bulundu: kalibrasyon atlandı, planlayıcı ölçülmüş modeli kullanıyor")
+    else:
+        overrides, counts = calibrate(args.calib_runs, args.seed + 1)
+        with open(os.path.join(ROOT, "data", "phase1_calibration.json"), "w") as f:
+            json.dump({"overrides": overrides, "samples": counts, "calib_runs": args.calib_runs}, f, indent=1)
+        print(f"kalibrasyon ({args.calib_runs} run): {overrides}")
 
     _Env.overrides = overrides
     env = _Env(phase=2, rng_seed=args.seed)
