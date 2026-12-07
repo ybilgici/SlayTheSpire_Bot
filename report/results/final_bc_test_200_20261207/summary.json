@@ -1,0 +1,169 @@
+{
+  "results": {
+    "heuristic": {
+      "episodes": 200,
+      "completions": 122,
+      "truncations": 0,
+      "completion_rate": 0.61,
+      "paired_wins_vs_heuristic": 0,
+      "paired_losses_vs_heuristic": 0,
+      "paired_exact_mcnemar_p": 1.0
+    },
+    "random": {
+      "episodes": 200,
+      "completions": 0,
+      "truncations": 0,
+      "completion_rate": 0.0,
+      "paired_wins_vs_heuristic": 0,
+      "paired_losses_vs_heuristic": 122,
+      "paired_exact_mcnemar_p": 3.76158192263132e-37
+    },
+    "bc5": {
+      "episodes": 200,
+      "completions": 104,
+      "failures": 96,
+      "failure_types": {
+        "boss": 84,
+        "elite": 6,
+        "normal": 6
+      },
+      "failure_encounters": {
+        "THE_GUARDIAN": 33,
+        "HEXAGHOST": 31,
+        "THREE_SENTRIES": 4,
+        "SLIME_BOSS": 20,
+        "EXORDIUM_THUGS": 1,
+        "GREMLIN_GANG": 2,
+        "LAGAVULIN": 2,
+        "LOTS_OF_SLIMES": 2,
+        "EXORDIUM_WILDLIFE": 1
+      },
+      "boss_combats": 188,
+      "boss_wins": 104,
+      "truncations": 0,
+      "completion_rate": 0.52,
+      "paired_wins_vs_heuristic": 17,
+      "paired_losses_vs_heuristic": 35,
+      "paired_exact_mcnemar_p": 0.017533235299084904
+    },
+    "bc20": {
+      "episodes": 200,
+      "completions": 117,
+      "failures": 83,
+      "failure_types": {
+        "boss": 75,
+        "elite": 5,
+        "normal": 3
+      },
+      "failure_encounters": {
+        "THE_GUARDIAN": 33,
+        "LAGAVULIN": 4,
+        "HEXAGHOST": 28,
+        "THREE_LOUSE": 1,
+        "SLIME_BOSS": 14,
+        "GREMLIN_GANG": 1,
+        "LOTS_OF_SLIMES": 1,
+        "THREE_SENTRIES": 1
+      },
+      "boss_combats": 192,
+      "boss_wins": 117,
+      "truncations": 0,
+      "completion_rate": 0.585,
+      "paired_wins_vs_heuristic": 18,
+      "paired_losses_vs_heuristic": 23,
+      "paired_exact_mcnemar_p": 0.5327092552361137
+    },
+    "bc_ppo": {
+      "episodes": 200,
+      "completions": 124,
+      "failures": 76,
+      "failure_types": {
+        "boss": 64,
+        "elite": 5,
+        "normal": 7
+      },
+      "failure_encounters": {
+        "THE_GUARDIAN": 27,
+        "HEXAGHOST": 27,
+        "THREE_SENTRIES": 3,
+        "SLIME_BOSS": 10,
+        "BLUE_SLAVER": 1,
+        "GREMLIN_GANG": 2,
+        "LOTS_OF_SLIMES": 2,
+        "LAGAVULIN": 2,
+        "EXORDIUM_WILDLIFE": 1,
+        "JAW_WORM": 1
+      },
+      "boss_combats": 188,
+      "boss_wins": 124,
+      "truncations": 0,
+      "completion_rate": 0.62,
+      "paired_wins_vs_heuristic": 25,
+      "paired_losses_vs_heuristic": 23,
+      "paired_exact_mcnemar_p": 0.8854334972865132
+    },
+    "phase1_standard": {
+      "episodes": 200,
+      "completions": 117,
+      "failures": 83,
+      "failure_types": {
+        "boss": 73,
+        "elite": 4,
+        "normal": 6
+      },
+      "failure_encounters": {
+        "THE_GUARDIAN": 34,
+        "HEXAGHOST": 27,
+        "THREE_SENTRIES": 2,
+        "SLIME_BOSS": 12,
+        "THREE_LOUSE": 1,
+        "LOTS_OF_SLIMES": 2,
+        "EXORDIUM_THUGS": 1,
+        "LAGAVULIN": 2,
+        "EXORDIUM_WILDLIFE": 1,
+        "JAW_WORM": 1
+      },
+      "boss_combats": 190,
+      "boss_wins": 117,
+      "truncations": 0,
+      "completion_rate": 0.585,
+      "paired_wins_vs_heuristic": 18,
+      "paired_losses_vs_heuristic": 23,
+      "paired_exact_mcnemar_p": 0.5327092552361137
+    },
+    "phase1_boss": {
+      "episodes": 200,
+      "completions": 123,
+      "failures": 77,
+      "failure_types": {
+        "boss": 69,
+        "normal": 5,
+        "elite": 3
+      },
+      "failure_encounters": {
+        "THE_GUARDIAN": 33,
+        "HEXAGHOST": 23,
+        "THREE_LOUSE": 1,
+        "SLIME_BOSS": 13,
+        "BLUE_SLAVER": 1,
+        "GREMLIN_GANG": 1,
+        "LOTS_OF_SLIMES": 1,
+        "LAGAVULIN": 2,
+        "JAW_WORM": 1,
+        "THREE_SENTRIES": 1
+      },
+      "boss_combats": 192,
+      "boss_wins": 123,
+      "truncations": 0,
+      "completion_rate": 0.615,
+      "paired_wins_vs_heuristic": 19,
+      "paired_losses_vs_heuristic": 18,
+      "paired_exact_mcnemar_p": 1.0
+    }
+  },
+  "scope": "Official real test seeds; single trained seed per model; no tuning or retraining",
+  "limitations": [
+    "One trained seed per model; cannot estimate training-seed standard deviation.",
+    "Several models evaluated; do not use this test to choose further training settings."
+  ]
+}

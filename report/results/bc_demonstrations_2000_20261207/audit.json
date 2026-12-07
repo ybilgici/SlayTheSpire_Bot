@@ -1,0 +1,11 @@
+{
+  "files_verified": 2000,
+  "transitions": 233806,
+  "unique_seeds": 2000,
+  "split_overlap": 0,
+  "reserved_seed_overlap": 0,
+  "pilot_seed_overlap": 0,
+  "all_masks_and_returns_verified": true,
+  "all_hashes_verified": true,
+  "private_inputs_stored": false
+}

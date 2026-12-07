@@ -23,13 +23,24 @@ _mock = import_module("stsbot.mock_env")
 END_TURN, N_ACTIONS, MockStsEnv = _mock.END_TURN, _mock.N_ACTIONS, _mock.MockStsEnv
 
 
-def run_episodes(agent, phase, agent_seed, episode_seeds, model=None, combat_records=None, mock_diagnostics=None, observation_slice=None):
+def run_episodes(agent, phase, agent_seed, episode_seeds, model=None, combat_records=None, mock_diagnostics=None, observation_slice=None, environment="mock"):
     rng = np.random.default_rng(agent_seed)
     asymmetric = model is not None and isinstance(getattr(model, "observation_space", None), spaces.Dict)
-    env = MockStsEnv(phase=phase, strict=True, asymmetric=asymmetric)
+    if environment not in ('mock','real'):
+        raise ValueError('Unknown environment')
+    if environment=='real':
+        if mock_diagnostics is not None or observation_slice is not None or agent=='mock_hint':
+            raise ValueError('Mock diagnostics and observation slicing are not real evaluation')
+        from stsbot.env import StsAct1Env
+        env = StsAct1Env(phase=phase,strict=True,asymmetric=asymmetric)
+    else:
+        env = MockStsEnv(phase=phase, strict=True, asymmetric=asymmetric)
     rows = []
     try:
         for episode_seed in episode_seeds:
+            if environment=='real' and phase==2:
+                env.close()
+                env=StsAct1Env(phase=2,strict=True,asymmetric=asymmetric,fixed_seeds=[episode_seed])
             obs, _ = env.reset(seed=episode_seed)
             reward_sum = steps = combats = wins = hp_loss = invalid = 0
             done = False
@@ -135,14 +146,20 @@ def write_csv(path, rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--env',choices=('mock','real'),default='mock')
     parser.add_argument("--output", type=Path, default=ROOT / "runs/mock_baselines")
     parser.add_argument("--model", type=Path, help="Evaluate a saved PPO or DQN checkpoint")
     parser.add_argument("--algo", choices=("ppo", "ppo_asym", "dqn"), default="ppo")
     parser.add_argument("--phase", type=int, choices=(1, 2), default=2)
     parser.add_argument("--overwrite", action="store_true", help="Replace reports in an existing output directory")
     args = parser.parse_args()
+    if args.env=='real' and args.model is None:
+        parser.error('--env real currently requires --model; mock baseline bundle is not a real evaluation')
     # Provisional validation-only allocation, pending the team's seeds.json.
     episode_seeds = list(range(100_000, 100_050))
+    if args.env=='real':
+        from stsbot.seeds import validation_seeds
+        episode_seeds=validation_seeds()
     agent_seeds = list(range(5))
     args.output.mkdir(parents=True, exist_ok=args.overwrite)
     if args.model:
@@ -158,7 +175,8 @@ def main():
             trained_steps = model.num_timesteps
         combats = []
         observed = {} if args.algo == "dqn" else None
-        rows = run_episodes(args.algo, args.phase, 0, episode_seeds, model=model, combat_records=combats, mock_diagnostics=observed)
+        if args.env=='real': observed=None
+        rows = run_episodes(args.algo, args.phase, 0, episode_seeds, model=model, combat_records=combats, mock_diagnostics=observed, environment=args.env)
         write_csv(args.output / "episodes.csv", rows)
         write_csv(args.output / "combats.csv", combats)
         total_combats = sum(r["combats"] for r in rows)
@@ -180,15 +198,16 @@ def main():
             from stsbot.dqn import summarize_legal_q
             result.update(summarize_legal_q(observed))
             result["mock_action_accuracy"] = observed["correct_actions"] / observed["steps"]
-        if baseline_path.exists():
+        if args.env=='mock' and baseline_path.exists():
             baseline = json.loads(baseline_path.read_text())
             result["random_reference"] = next(r for r in baseline["results"] if r["agent"] == "random" and r["phase"] == args.phase)
         report = dict(metadata=dict(
             checkpoint=str(args.model.resolve()), checkpoint_sha256=hashlib.sha256(args.model.read_bytes()).hexdigest(),
             algorithm=args.algo, validation_seeds=episode_seeds, trained_steps=trained_steps,
             evaluation_only=True, deterministic=True,
-            scope="Saved policy evaluated on the contract mock; this command performs no training or held-out test evaluation",
-            hp_definition="Combat-end HP, before mock post-combat +6 healing",
+            environment=args.env,
+            scope=f"Saved policy validation in {args.env}; no training or final held-out test evaluation",
+            hp_definition="Combat-end HP from environment info; real env may include post-combat healing",
             contract_sha256={str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                              for p in CONTRACT_FILES},
         ), results=result)

@@ -9,11 +9,17 @@ Use [Project_map.md](../Project_map.md) for source ownership, entry points and t
 
 ## Current scope
 
-`train.py`, `evaluate.py`, and `stsbot.experiments.study` currently run **MockStsEnv**.
-They do not train in `StsAct1Env` yet. The presence of the simulator in this
-repository does not change that default. Configs `ppo.yaml`, `ppo_asym.yaml`,
+`train.py --env real` now supports fixed-step real PPO/asymmetric PPO/DQN pilots.
+`evaluate.py --env real --model ...` supports real validation. Both default to mock;
+`stsbot.experiments.study` remains mock-only. Configs `ppo.yaml`, `ppo_asym.yaml`,
 and `dqn.yaml` contain the learning runner's flat mock-development settings.
 Do not start the 15 real-environment final trainings with these commands.
+
+Real pilot: `python -m stsbot.experiments.real_training --output runs/real_pilot`.
+This trains each method for 4096 steps per phase with small pilot PPO updates;
+it is a plumbing check, not convergence evidence. DQN uses a provisional explicit
+1000-episode phase-1 epsilon horizon. `vector_benchmark` compares 1/4/8 workers.
+All checkpoints, resolved configs and data/source hashes are written per phase.
 
 ```sh
 python -m pytest -q tests/test_dqn.py tests/test_actor_priv.py tests/test_train_mock.py tests/test_study.py

@@ -1,0 +1,11 @@
+{
+  "old_commit": "cf5c365",
+  "new_commit": "6dfc5bf",
+  "shared_seed_count": 200,
+  "old_wins": 5,
+  "new_wins": 133,
+  "improved": 129,
+  "regressed": 1,
+  "scope": "Heuristic development comparison; training seeds, not held-out test",
+  "caveat": "Compares code and measured data together; does not isolate individual changes."
+}

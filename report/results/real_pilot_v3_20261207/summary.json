@@ -1,0 +1,140 @@
+[
+  {
+    "algorithm": "ppo",
+    "phase": 1,
+    "n_envs": 1,
+    "actual_steps": 4096,
+    "training_seconds": 2.039631833002204,
+    "training_steps_per_second": 2008.2055661834602,
+    "initial_validation": {
+      "steps": 0,
+      "mean_reward": 1.0697523230829333,
+      "combat_win_rate": 0.8,
+      "act1_complete_rate": 0.0,
+      "truncations": 0
+    },
+    "final_validation": {
+      "steps": 4096,
+      "mean_reward": 1.8576182400379508,
+      "combat_win_rate": 1.0,
+      "act1_complete_rate": 0.0,
+      "truncations": 0
+    },
+    "reload_matches": true
+  },
+  {
+    "algorithm": "ppo",
+    "phase": 2,
+    "n_envs": 1,
+    "actual_steps": 4096,
+    "training_seconds": 2.2400882080037263,
+    "training_steps_per_second": 1828.4994248731773,
+    "initial_validation": {
+      "steps": 4096,
+      "mean_reward": 8.730912197231834,
+      "combat_win_rate": 0.8611111111111112,
+      "act1_complete_rate": 0.0,
+      "truncations": 0
+    },
+    "final_validation": {
+      "steps": 8192,
+      "mean_reward": 8.469288494809689,
+      "combat_win_rate": 0.8611111111111112,
+      "act1_complete_rate": 0.0,
+      "truncations": 0
+    },
+    "reload_matches": true
+  },
+  {
+    "algorithm": "ppo_asym",
+    "phase": 1,
+    "n_envs": 1,
+    "actual_steps": 4096,
+    "training_seconds": 2.3438255000000936,
+    "training_steps_per_second": 1747.570371599693,
+    "initial_validation": {
+      "steps": 0,
+      "mean_reward": 1.755422794117647,
+      "combat_win_rate": 1.0,
+      "act1_complete_rate": 0.0,
+      "truncations": 0
+    },
+    "final_validation": {
+      "steps": 4096,
+      "mean_reward": 1.894368240037951,
+      "combat_win_rate": 1.0,
+      "act1_complete_rate": 0.0,
+      "truncations": 0
+    },
+    "reload_matches": true
+  },
+  {
+    "algorithm": "ppo_asym",
+    "phase": 2,
+    "n_envs": 1,
+    "actual_steps": 4096,
+    "training_seconds": 2.3558578320044035,
+    "training_steps_per_second": 1738.6448130934345,
+    "initial_validation": {
+      "steps": 4096,
+      "mean_reward": 7.0117848183391,
+      "combat_win_rate": 0.8387096774193549,
+      "act1_complete_rate": 0.0,
+      "truncations": 0
+    },
+    "final_validation": {
+      "steps": 8192,
+      "mean_reward": 6.911067257785467,
+      "combat_win_rate": 0.8387096774193549,
+      "act1_complete_rate": 0.0,
+      "truncations": 0
+    },
+    "reload_matches": true
+  },
+  {
+    "algorithm": "dqn",
+    "phase": 1,
+    "n_envs": 1,
+    "actual_steps": 4096,
+    "training_seconds": 3.4651997910004866,
+    "training_steps_per_second": 1182.0386260664602,
+    "initial_validation": {
+      "steps": 0,
+      "mean_reward": 1.0152762096774193,
+      "combat_win_rate": 0.8,
+      "act1_complete_rate": 0.0,
+      "truncations": 0
+    },
+    "final_validation": {
+      "steps": 4096,
+      "mean_reward": 0.8445447884148457,
+      "combat_win_rate": 0.8,
+      "act1_complete_rate": 0.0,
+      "truncations": 0
+    },
+    "reload_matches": true
+  },
+  {
+    "algorithm": "dqn",
+    "phase": 2,
+    "n_envs": 1,
+    "actual_steps": 4096,
+    "training_seconds": 4.501417166997271,
+    "training_steps_per_second": 909.9356598251679,
+    "initial_validation": {
+      "steps": 4096,
+      "mean_reward": 6.328620025951556,
+      "combat_win_rate": 0.8571428571428571,
+      "act1_complete_rate": 0.0,
+      "truncations": 0
+    },
+    "final_validation": {
+      "steps": 8192,
+      "mean_reward": 1.542625,
+      "combat_win_rate": 0.7058823529411765,
+      "act1_complete_rate": 0.0,
+      "truncations": 0
+    },
+    "reload_matches": true
+  }
+]

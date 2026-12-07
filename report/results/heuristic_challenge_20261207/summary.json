@@ -1,0 +1,33 @@
+{
+  "results": [
+    {
+      "method": "bc5",
+      "model": "runs/bc_actor_20261207/best_model.zip",
+      "episodes": 400,
+      "completions": 207,
+      "heuristic_completions": 280,
+      "better": 34,
+      "worse": 107
+    },
+    {
+      "method": "bc20",
+      "model": "runs/bc_actor_20epochs_20261207/best_model.zip",
+      "episodes": 400,
+      "completions": 237,
+      "heuristic_completions": 280,
+      "better": 28,
+      "worse": 71
+    },
+    {
+      "method": "bc_ppo",
+      "model": "runs/bc_ppo_continue_20261207/best_model.zip",
+      "episodes": 400,
+      "completions": 247,
+      "heuristic_completions": 280,
+      "better": 28,
+      "worse": 61
+    }
+  ],
+  "scope": "400 BC-validation seeds; development, not final test",
+  "checkpoint_selection": "Prior 100-seed development results; frozen before this comparison"
+}

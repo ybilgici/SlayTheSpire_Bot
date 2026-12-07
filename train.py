@@ -348,6 +348,8 @@ def train_dqn(args, config, output, *, observation_slice=None, activation_probe=
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--algo", choices=("ppo", "ppo_asym", "dqn"), default="ppo")
+    parser.add_argument("--env", choices=("mock", "real"), default="mock")
+    parser.add_argument("--n-envs", type=int, default=1)
     parser.add_argument("--config", type=Path)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--steps", type=int)
@@ -358,6 +360,9 @@ def main():
     parser.add_argument("--strict-comparison", action="store_true",
                         help="Reject phase-1 settings that change standard fixed-budget comparison conditions")
     args = parser.parse_args()
+    if args.env == 'real':
+        from stsbot.experiments.real_training import train_real_cli
+        return train_real_cli(args)
     args.config = args.config or ROOT / "configs" / f"{args.algo}.yaml"
     args.name = args.name or f"{args.algo}_mock"
     if args.minutes is not None and (not np.isfinite(args.minutes) or args.minutes <= 0):
