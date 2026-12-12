@@ -30,3 +30,13 @@ with at least one legal action. Inference is deterministic and CPU-based.
 Private observations are not required. Live-game JSON conversion and action-to-command
 mapping remain the real-game adapter's responsibility. Model transfer alone is not
 evidence that live Act 1 play works.
+
+## Delivery verification on 12 December 2026
+
+- Focused model/audit/training checks: 14 passed.
+- Fresh local Git clone of delivery commit `bbb2885`: 144 passed, 1 skipped,
+  3 subtests passed. No untracked development modules were present.
+- This clone reused the existing machine-local simulator binary via STS_BUILD_DIR.
+  Rebuilding the simulator from scratch on a clean machine remains roadmap Step 2.
+- The skipped test is the opt-in long CartPole check. Four Gymnasium warnings
+  concern unbounded observation-space limits.

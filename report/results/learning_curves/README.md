@@ -1,6 +1,7 @@
 # Raw development learning curves
 
-These CSV files are byte-for-byte copies of the original local run outputs.
+These CSV files preserve the original run rows and numeric values. Git may normalize
+line endings from CRLF to LF; this does not change the measurements.
 They contain validation/development measurements, not new final-test results.
 
 | Delivered file | Original run file | Horizontal axis |
