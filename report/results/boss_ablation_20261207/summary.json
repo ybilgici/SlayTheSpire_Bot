@@ -1,0 +1,155 @@
+{
+  "baseline": {
+    "full_runs": {
+      "episodes": 400,
+      "completions": 247,
+      "failures": 153,
+      "failure_types": {
+        "boss": 134,
+        "elite": 11,
+        "normal": 8
+      },
+      "failure_encounters": {
+        "HEXAGHOST": 44,
+        "THE_GUARDIAN": 67,
+        "THREE_SENTRIES": 4,
+        "GREMLIN_GANG": 2,
+        "SLIME_BOSS": 23,
+        "LARGE_SLIME": 2,
+        "LAGAVULIN": 7,
+        "LOTS_OF_SLIMES": 1,
+        "EXORDIUM_THUGS": 1,
+        "LOOTER": 1,
+        "TWO_LOUSE": 1
+      },
+      "boss_combats": 381,
+      "boss_wins": 247,
+      "truncations": 0
+    },
+    "isolated": {
+      "normal": {
+        "combats": 40,
+        "wins": 40
+      },
+      "elite": {
+        "combats": 40,
+        "wins": 40
+      },
+      "boss": {
+        "combats": 40,
+        "wins": 25
+      }
+    }
+  },
+  "standard": {
+    "actual_training_steps": 65536,
+    "training_seconds": 21.681130583001504,
+    "full_runs": {
+      "episodes": 400,
+      "completions": 250,
+      "failures": 150,
+      "failure_types": {
+        "boss": 135,
+        "elite": 11,
+        "normal": 4
+      },
+      "failure_encounters": {
+        "HEXAGHOST": 45,
+        "THE_GUARDIAN": 64,
+        "THREE_SENTRIES": 3,
+        "SLIME_BOSS": 26,
+        "LAGAVULIN": 8,
+        "GREMLIN_GANG": 2,
+        "RED_SLAVER": 1,
+        "LOOTER": 1
+      },
+      "boss_combats": 385,
+      "boss_wins": 250,
+      "truncations": 0
+    },
+    "isolated": {
+      "normal": {
+        "combats": 40,
+        "wins": 40
+      },
+      "elite": {
+        "combats": 40,
+        "wins": 40
+      },
+      "boss": {
+        "combats": 40,
+        "wins": 25
+      }
+    }
+  },
+  "boss_weighted": {
+    "actual_training_steps": 65536,
+    "training_seconds": 20.01528345800034,
+    "full_runs": {
+      "episodes": 400,
+      "completions": 249,
+      "failures": 151,
+      "failure_types": {
+        "boss": 129,
+        "elite": 13,
+        "normal": 9
+      },
+      "failure_encounters": {
+        "HEXAGHOST": 46,
+        "THE_GUARDIAN": 62,
+        "THREE_SENTRIES": 5,
+        "SLIME_BOSS": 21,
+        "LARGE_SLIME": 1,
+        "LAGAVULIN": 8,
+        "GREMLIN_GANG": 3,
+        "EXORDIUM_THUGS": 3,
+        "RED_SLAVER": 1,
+        "TWO_LOUSE": 1
+      },
+      "boss_combats": 378,
+      "boss_wins": 249,
+      "truncations": 0
+    },
+    "isolated": {
+      "normal": {
+        "combats": 40,
+        "wins": 40
+      },
+      "elite": {
+        "combats": 40,
+        "wins": 40
+      },
+      "boss": {
+        "combats": 40,
+        "wins": 26
+      }
+    }
+  },
+  "paired_comparisons": [
+    {
+      "reference": "baseline",
+      "treatment": "standard",
+      "paired_episodes": 400,
+      "better": 24,
+      "worse": 21,
+      "completion_difference_percentage_points": 0.75
+    },
+    {
+      "reference": "baseline",
+      "treatment": "boss_weighted",
+      "paired_episodes": 400,
+      "better": 13,
+      "worse": 11,
+      "completion_difference_percentage_points": 0.5
+    },
+    {
+      "reference": "standard",
+      "treatment": "boss_weighted",
+      "paired_episodes": 400,
+      "better": 26,
+      "worse": 27,
+      "completion_difference_percentage_points": -0.25
+    }
+  ],
+  "conclusion": "No demonstrated net advantage of boss weighting over equal-budget standard phase1; single seed and reused development validation."
+}

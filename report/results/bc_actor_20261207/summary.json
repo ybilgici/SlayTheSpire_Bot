@@ -1,0 +1,23 @@
+{
+  "validation_initial": {
+    "epoch": 0,
+    "train_cross_entropy": null,
+    "cross_entropy": 1.7442918968149324,
+    "accuracy": 0.17977148408625315,
+    "transitions": 47349,
+    "elapsed_seconds": 0.6847541669994825
+  },
+  "validation_best": {
+    "cross_entropy": 0.6721304495656031,
+    "accuracy": 0.7446830978478954,
+    "transitions": 47349
+  },
+  "rollout_count": 100,
+  "initial_completions": 4,
+  "bc_completions": 55,
+  "heuristic_completions": 72,
+  "critic_unchanged": true,
+  "checkpoint_reload_verified": true,
+  "elapsed_seconds": 26.73951791700165,
+  "scope": "BC validation only; no final test seeds"
+}

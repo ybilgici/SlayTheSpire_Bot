@@ -1,0 +1,16 @@
+{
+  "completed_episodes": 10000,
+  "requested_episodes": 10000,
+  "act1_completions": 39,
+  "completion_rate": 0.0039,
+  "errors": 0,
+  "truncated_episodes": 0,
+  "elapsed_seconds": 188.20880729199962,
+  "mean_floor": 8.1673,
+  "mean_reward": 2.9648417096607576,
+  "invalid_actions": 0,
+  "unique_seeds": 10000,
+  "seed_matches_verified": true,
+  "checkpoint_hash_verified": true,
+  "scope": "Mock-trained PPO transferred to real StsAct1Env; not real-trained policy"
+}
