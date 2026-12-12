@@ -1,5 +1,8 @@
 # Project Map
 
+Turkish progress report covering verified development, experiments, final test results
+and outstanding work: [learning and experiments report](report/OGRENME_DENEYLER_RAPORU_2026-12-07.md).
+
 Read this map before searching the repository. Paths in this document are relative
 to the team repository root. This repository is the delivery copy; the surrounding
 workspace is historical mock development and is not required for imports.
@@ -8,8 +11,13 @@ workspace is historical mock development and is not required for imports.
 
 - Learning integration is on local `learning`, initially based on team main `818201c`.
 - Simulator, real `StsAct1Env`, heuristic agent and phase-1 starts are available.
-- Learning runners still use **MockStsEnv**. Real environment availability does not
-  mean PPO/DQN training is connected to it.
+- `train.py --env real` now dispatches to [real_training.py](stsbot/experiments/real_training.py)
+  for fixed-step PPO/asymmetric PPO/DQN pilots in StsAct1Env. Default is still mock.
+  `--n-envs` enables spawned SubprocVecEnv for PPO; DQN is single-env. Real DQN requires
+  explicit phase1_episodes; no mock horizon is assumed. The new runner evaluates
+  five team validation seeds at start/mid/end and checks checkpoint reload equality.
+  Pilot phase-2 selection currently uses mean reward, not the final study selector.
+  The final fair-study protocol still needs real-environment integration.
 - Team `stsbot` imports are direct. There is no external `contract/` dependency.
 - Local simulator build succeeded. Last full check: **129 passed, 1 skipped,
   3 subtests passed** on 2026-12-01. The long CartPole test is opt-in.
@@ -53,6 +61,74 @@ list of contract source files for metadata hashes. Do not recreate the historica
 `sys.path`/package-path bootstrap or silently omit contract files from provenance.
 
 ## Experiment flows
+
+[final_bc_test.py](stsbot/experiments/final_bc_test.py) freezes five development-selected
+BC/PPO checkpoints plus heuristic/random baselines before one evaluation on the
+official 200 real test seeds. The write-once report is in the named final-test run;
+do not tune subsequent settings on these results or claim these seeds remain unused.
+Models have one training seed each; training-seed standard deviations are unavailable.
+Input checkpoint/data/source hashes and paired per-seed outcomes are recorded.
+
+[boss_ablation.py](stsbot/experiments/boss_ablation.py) compares final fixed-budget
+phase-1 weights from an identical checkpoint: normal/elite/boss mixture 50/25/25
+versus 20/20/60. A local subclass selects replay pools while delegating simulator,
+reward and masks to the unchanged team environment. Source game seeds are split
+by stable SHA256 bucket before training; reserved team seeds are excluded. A fixed
+120-combat isolated panel (40 per type) measures boss gains and normal/elite regressions.
+The same 400 reused BC-validation full runs record completion and failure encounter
+counts before/after both arms. This is a single-seed development ablation, not final
+test evidence or proof of generalization. No phase-2 training or BC auxiliary loss
+is added. Check: [test_boss_ablation.py](tests/test_boss_ablation.py).
+
+[bc_finetune.py](stsbot/experiments/bc_finetune.py) is a separate development
+experiment: critic-only regression on valid BC return targets, then low-learning-rate
+PPO in full real Act 1. Actor is checked unchanged during critic warmup. Source
+BC is preserved, and development completion counts select the best checkpoint;
+final weights may regress. No boss reweighting or auxiliary BC loss is included.
+`--skip-warmup` continues an existing fine-tuned checkpoint. Repeated 100-seed
+validation is tuning evidence, not proof of held-out superiority over the teacher.
+Critic target masking/actor preservation check: [test_bc_finetune.py](tests/test_bc_finetune.py).
+
+[behavior_clone.py](stsbot/experiments/behavior_clone.py) trains only the standard
+PPO actor from frozen BC episode shards: masked negative log likelihood, actor
+MLP/action-head Adam updates, no critic or PPO updates. Episode blocks are shuffled
+and streamed rather than loading all dense observations at once. Minimum validation
+label cross entropy selects the checkpoint; a fixed first 100 BC-validation seeds
+then compare initial actor, BC and recorded heuristic outcomes. These are development
+validation runs, never final test evidence. Critic equality and checkpoint reload
+are verified. See [test_behavior_clone.py](tests/test_behavior_clone.py). The saved
+PPO critic remains untrained and requires attention in later RL fine-tuning.
+
+[collect_bc.py](stsbot/experiments/collect_bc.py) collects real heuristic public
+demonstrations without training. Default 2000 unique game seeds are split 80/20
+before collection, excluding team validation/test, phase-1 source snapshots and
+the known 10000-seed transfer evaluation. Each whole episode is a compressed NPZ
+with float32 public observations, boolean masks, legal action labels, rewards,
+terminal/truncation flags, combat boundaries and gamma-.99 returns-to-go. No
+private critic inputs are stored. Failed runs are retained. Truncated episodes
+keep actor labels but their return targets are marked invalid (no false zero
+bootstrap). Per-episode manifest includes split, result, path and SHA256. A source
+and data-hash manifest is saved before collection. Source/split/return checks:
+[test_collect_bc.py](tests/test_collect_bc.py). Collection must complete and its
+files must be audited before BC training; this is not a trained BC model.
+
+[vector_benchmark.py](stsbot/experiments/vector_benchmark.py) compares 1/4/8 real PPO
+environments with equal 2048-transition rollout batches and 4096 total transitions.
+Report training-only throughput separately from startup/validation/reload wall time.
+These short timings are provisional, not a final multi-hour training budget.
+Real training checks are in [test_real_training.py](tests/test_real_training.py).
+The real pilot retains optimizer state (and DQN replay in memory) between phases.
+BC, boss reweighting and critic pretraining are not included.
+`evaluate.py --env real --model ...` validates saved policies in the real simulator
+using team validation seeds; it does not silently run mock-specific baselines.
+
+[real_rollouts.py](stsbot/experiments/real_rollouts.py) evaluates one explicitly
+selected frozen checkpoint in real phase-2 StsAct1Env. It streams per-episode and
+per-combat JSONL, saves unique random seeds excluding team validation/test lists,
+checkpoint/data/source hashes and a progress summary. Current use is explicitly
+mock-trained PPO transfer, not a real-trained model or final held-out comparison.
+No optimization occurs. A 10000-step episode cap, truncations and exceptions are
+recorded separately; all attempted seeds remain in the denominator.
 
 Training -> periodic deterministic validation -> best/final checkpoint -> reload
 check -> per-run metadata and reports. Phase 2 continues phase-1 final weights;
