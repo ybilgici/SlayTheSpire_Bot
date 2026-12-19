@@ -233,3 +233,6 @@ logs/*
 Thumbs.db
 .idea/
 .obsidian/
+
+# canlı oyun kayıtları
+records/
