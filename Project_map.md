@@ -9,6 +9,12 @@ workspace is historical mock development and is not required for imports.
 
 ## Current status
 
+- Final delivery package: [frozen demo policy](models/README.md),
+  [raw development curves](report/results/learning_curves/README.md), and tracked
+  [terminal_audit.py](stsbot/experiments/terminal_audit.py). The model hash is checked
+  against frozen final-test inputs by [test_delivery_model.py](tests/test_delivery_model.py).
+  No training/tuning or live-game success claim is part of this handoff.
+
 - Learning integration is on local `learning`, initially based on team main `818201c`.
 - Simulator, real `StsAct1Env`, heuristic agent and phase-1 starts are available.
 - `train.py --env real` now dispatches to [real_training.py](stsbot/experiments/real_training.py)
