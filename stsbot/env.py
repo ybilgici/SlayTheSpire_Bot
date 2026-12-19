@@ -43,9 +43,12 @@ class StsAct1Env(gym.Env):
 
     def __init__(self, cfg: Optional[dict] = None, phase: int = 2, asymmetric: bool = False,
                  rng_seed: int = 0, fixed_seeds=None, starts_path: Optional[str] = None,
-                 strict: bool = True):
+                 strict: bool = True, driver_kwargs: Optional[dict] = None):
         """fixed_seeds: validasyon/test seed listesi (faz 2); None ise her episode yeni eğitim seed'i.
-        strict: maskeli aksiyon gelirse hata (eğitim); False ise tur bitirir (check_env için)."""
+        strict: maskeli aksiyon gelirse hata (eğitim); False ise tur bitirir (check_env için).
+        driver_kwargs: faz 2'de GameDriver'a geçirilir (ölçüm araçları: hp_model, planner_config,
+        planner_overrides). Eğitimde verilmez."""
+        self.driver_kwargs = driver_kwargs or {}
         self.cfg = cfg or load_config("configs/default.yaml")      # yöntem dosyası olmadan ortak ayarlar
         self.phase, self.asymmetric, self.strict = phase, asymmetric, strict
         self.action_space = gym.spaces.Discrete(LAYOUT.n)
@@ -117,7 +120,7 @@ class StsAct1Env(gym.Env):
         else:
             while True:
                 game_seed = self._next_seed()
-                self.driver = GameDriver(game_seed)
+                self.driver = GameDriver(game_seed, **self.driver_kwargs)
                 if self._start_next_battle():
                     break                                      # (savaşsız biten seed: çok nadir, sıradakine geç)
         return self._obs(), {}

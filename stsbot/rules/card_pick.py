@@ -4,13 +4,14 @@ Tablo (data/card_values.json, Süleyman üretir) yoksa: her zaman skip (geçici 
 """
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from stsbot.rules._data import card_values
 
 
-def pick_card(offered: List[str], deck: List[str]) -> Optional[int]:
-    values = card_values()
+def pick_card(offered: List[str], deck: List[str], values: Optional[Dict[str, float]] = None) -> Optional[int]:
+    """values verilirse data/card_values.json yerine o tablo kullanılır (ölçüm araçları için)."""
+    values = values if values is not None else card_values()
     if not values:
         return None
     best, best_v = None, 0.0
@@ -21,6 +22,6 @@ def pick_card(offered: List[str], deck: List[str]) -> Optional[int]:
     return best
 
 
-def card_value(name: str) -> float:
+def card_value(name: str, values: Optional[Dict[str, float]] = None) -> float:
     """Kart seçim ekranları (çıkarma/kopyalama/smith) için yardımcı; tablo yoksa 0."""
-    return (card_values() or {}).get(name, 0.0)
+    return ((values if values is not None else card_values()) or {}).get(name, 0.0)
