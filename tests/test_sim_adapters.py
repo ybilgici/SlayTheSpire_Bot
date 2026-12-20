@@ -1,7 +1,7 @@
 """Ölçüm adaptörleri: Süleyman'ın araçlarının sözleşmelerine uyuyor mu (gerçek simülatörle)."""
 import pytest
 
-pytest.importorskip("slaythespire", reason="sts_lightspeed derlenmemiş")
+pytest.importorskip("stsbot.sim", reason="sts_lightspeed derlenmemiş")
 
 from stsbot import vocab  # noqa: E402
 from stsbot.experiments import card_values as cv  # noqa: E402

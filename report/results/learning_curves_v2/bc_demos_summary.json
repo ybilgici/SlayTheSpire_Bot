@@ -1,0 +1,21 @@
+{
+  "completed_episodes": 2000,
+  "requested_episodes": 2000,
+  "splits": {
+    "train": {
+      "episodes": 1600,
+      "transitions": 187389,
+      "completions": 1322,
+      "truncations": 0,
+      "bytes": 22226031
+    },
+    "validation": {
+      "episodes": 400,
+      "transitions": 47394,
+      "completions": 323,
+      "truncations": 0,
+      "bytes": 5620613
+    }
+  },
+  "elapsed_seconds": 67.195637927
+}
