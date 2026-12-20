@@ -11,6 +11,8 @@ import numpy as np
 
 from evaluate import ROOT
 from stsbot.agents.heuristic_agent import HeuristicAgent
+from stsbot.agents.improved_heuristic_agent import ImprovedHeuristicAgent
+AGENTS={'heuristic':HeuristicAgent,'improved':ImprovedHeuristicAgent}
 from stsbot.env import StsAct1Env
 from stsbot.interfaces import OBS_DIM
 from stsbot.seeds import load_fixed_seeds
@@ -35,12 +37,12 @@ def discounted_returns(rewards,gamma):
     return out
 
 
-def collect_episode(seed,gamma=.99):
+def collect_episode(seed,gamma=.99,agent_name='heuristic'):
     env=StsAct1Env(phase=2,fixed_seeds=[seed],asymmetric=False,strict=True)
     observations=[];masks=[];actions=[];rewards=[];terminals=[];truncations=[];combat_ends=[]
     info={};total_steps=0
     try:
-        agent=HeuristicAgent(env);obs,_=env.reset()
+        agent=AGENTS[agent_name](env);obs,_=env.reset()
         assert env.driver.seed==seed
         for total_steps in range(1,10001):
             mask=env.action_masks();action=int(agent.act(obs,mask))
@@ -67,7 +69,7 @@ def collect_episode(seed,gamma=.99):
         env.close()
 
 
-def collect(output,count=2000,rng_seed=2026120702):
+def collect(output,count=2000,rng_seed=2026120702,agent_name='heuristic'):
     output=Path(output)
     fixed=load_fixed_seeds();excluded=set(fixed['test'])|set(fixed['validation'])
     # Exclude seeds used by phase-1 snapshots and our preceding transfer evaluation.
@@ -78,11 +80,11 @@ def collect(output,count=2000,rng_seed=2026120702):
     if transfer.exists(): excluded.update(json.loads(transfer.read_text())['episode_seeds'])
     manifest=seed_manifest(count,rng_seed,excluded)
     output.mkdir(parents=True,exist_ok=False)
-    paths=['stsbot/agents/heuristic_agent.py','stsbot/env.py','stsbot/game_driver.py',
+    paths=['stsbot/agents/heuristic_agent.py','stsbot/agents/improved_heuristic_agent.py','stsbot/env.py','stsbot/game_driver.py',
         'stsbot/observation.py','stsbot/reward.py','stsbot/experiments/collect_bc.py',
         'data/card_values.json','data/hp_loss_model.json','configs/planner.yaml','configs/seeds.json']
     metadata=dict(scope='Heuristic BC demonstrations in real StsAct1Env; no model training',
-        requested_episodes=count,rng_seed=rng_seed,gamma=.99,split_unit='whole game seed',
+        requested_episodes=count,rng_seed=rng_seed,teacher=agent_name,gamma=.99,split_unit='whole game seed',
         seed_manifest=manifest,excluded_seed_count=len(excluded),public_observation_dim=OBS_DIM,
         asymmetric=False,compression='lossless compressed NPZ; float32 observations',
         failures_included=True,return_definition='Discounted full-run return-to-go, gamma=.99',
@@ -95,7 +97,7 @@ def collect(output,count=2000,rng_seed=2026120702):
             (output/split).mkdir()
             stats[split]=dict(episodes=0,transitions=0,completions=0,truncations=0,bytes=0)
             for seed in seeds:
-                arrays,record=collect_episode(seed)
+                arrays,record=collect_episode(seed,agent_name=agent_name)
                 path=output/split/f'{seed}.npz'
                 np.savez_compressed(path,**arrays)
                 record.update(split=split,file=str(path.relative_to(output)),sha256=hashlib.sha256(path.read_bytes()).hexdigest())
@@ -115,7 +117,8 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--episodes',type=int,default=2000)
-    args=p.parse_args();collect(args.output,args.episodes)
+    p.add_argument('--agent',choices=sorted(AGENTS),default='heuristic')
+    args=p.parse_args();collect(args.output,args.episodes,agent_name=args.agent)
 
 
 if __name__=='__main__':main()

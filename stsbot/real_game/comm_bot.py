@@ -5,8 +5,12 @@ config.properties:
     command=<repo>/.venv/Scripts/python.exe <repo>/stsbot/real_game/comm_bot.py
     runAtGameStart=true
 
+Model seçimi: komut satırındaki ilk argüman ya da STSBOT_MODEL ortam değişkeni.
+    v1 (heuristikten eğitilen):            models/bc_ppo_final.zip   (varsayılan)
+    v2 (iyileştirilmiş heuristikten):      models/bc_ppo_improved.zip
+    "random" = rastgele politika
+    örnek: command=<python> <repo>/stsbot/real_game/comm_bot.py models/bc_ppo_improved.zip
 Ortam değişkenleri (isteğe bağlı):
-    STSBOT_MODEL   model yolu (varsayılan models/bc_ppo_final.zip; "random" = rastgele politika)
     STSBOT_SEED    oyunu bu seed ile başlat (boşsa rastgele)
 
 Çıktı: <repo>/logs/live_<zaman>.jsonl (her durum + komut), <repo>/logs/live_<zaman>.log (özet, hatalar).
@@ -40,7 +44,10 @@ def main():
     send("ready")
     try:
         from stsbot.real_game.adapter import Adapter, random_policy
-        model = os.environ.get("STSBOT_MODEL", os.path.join(ROOT, "models", "bc_ppo_final.zip"))
+        model = (sys.argv[1] if len(sys.argv) > 1 else
+                 os.environ.get("STSBOT_MODEL", os.path.join(ROOT, "models", "bc_ppo_final.zip")))
+        if model != "random" and not os.path.isabs(model):
+            model = os.path.join(ROOT, model)
         if model == "random":
             policy = random_policy()
         else:
