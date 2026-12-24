@@ -24,7 +24,8 @@ import numpy as np
 from stsbot.actions import LAYOUT, build_mask
 from stsbot.observation import build_observation
 from stsbot.real_game import ids
-from stsbot.rules import campfire, card_pick, events, neow
+from stsbot import versions
+from stsbot.rules import campfire, card_pick, events, neow, shop as shop_rules
 from stsbot.rules import route_planner as rp
 from stsbot.sim_state import to_battle_state
 
@@ -219,9 +220,17 @@ def intents_pending(gs: dict) -> bool:
 # ---------------------------------------------------------------- adaptör
 class Adapter:
     def __init__(self, policy, card_values: Optional[dict] = None, planner: Optional[dict] = None,
-                 hp_model: Optional[dict] = None):
+                 hp_model: Optional[dict] = None, version: str = "v2"):
+        """version: savaş dışı kural sürümü (stsbot/versions.py). Verilen tablolar sürümünkinin üstüne yazar."""
         self.policy = policy
-        self.card_values, self.planner, self.hp_model = card_values, planner, hp_model
+        r = versions.rules(version)
+        self.version = version
+        self.card_values = card_values if card_values is not None else r["card_values"]
+        self.planner = planner if planner is not None else r["planner_config"]
+        self.hp_model = hp_model if hp_model is not None else r["hp_model"]
+        self.shop = r["shop"]
+        self.shop_order = tuple((self.planner or {}).get("shop_order") or shop_rules.DEFAULT_ORDER)
+        self._shop_done = set()
         self.fights_done = 0
         self._combat_floor = -1
         self._card_floor = set()
@@ -298,7 +307,7 @@ class Adapter:
         deck = [canon_card(c) for c in gs.get("deck", [])]
         h = {"EVENT": self._event, "MAP": self._map, "COMBAT_REWARD": self._rewards, "CARD_REWARD": self._card_reward,
              "REST": self._rest, "GRID": self._grid, "HAND_SELECT": self._grid, "CHEST": self._chest,
-             "SHOP_ROOM": lambda *a: "proceed", "SHOP_SCREEN": lambda *a: "leave"}.get(screen)
+             "SHOP_ROOM": self._shop_room, "SHOP_SCREEN": self._shop_screen}.get(screen)
         if h is not None:
             c = h(gs, ss, cmds, hp, max_hp, deck)
             if c:
@@ -396,6 +405,32 @@ class Adapter:
         else:
             i = max(range(len(names)), key=lambda k: card_pick.card_value(names[k], self.card_values))
         return f"choose {i}"
+
+    def _shop_room(self, gs, ss, cmds, hp, max_hp, deck):
+        if self.shop and gs.get("floor") not in self._shop_done and "choose" in cmds:
+            return "choose 0"                                     # tüccara gir
+        return "proceed" if "proceed" in cmds else None
+
+    def _shop_screen(self, gs, ss, cmds, hp, max_hp, deck):
+        gold = int(gs.get("gold", 0))
+        if not self.shop or "choose" not in cmds:
+            self._shop_done.add(gs.get("floor"))
+            return "leave" if "leave" in cmds else None
+        cards = [(canon_card(c), c.get("upgrades", 0) > 0, int(c.get("price", -1))) for c in ss.get("cards", [])]
+        relics = [(ids.RELIC.get(r.get("id", ""), "OTHER"), int(r.get("price", -1))) for r in ss.get("relics", [])]
+        pots = [(ids.POTION.get(p.get("id", ""), "OTHER"), int(p.get("price", -1))) for p in ss.get("potions", [])]
+        purge = int(ss.get("purge_cost", -1)) if ss.get("purge_available") else -1
+        free = sum(1 for x in gs.get("potions", []) if x.get("id") == "Potion Slot")
+        want = shop_rules.plan(gold, deck, free, cards, relics, pots, purge, self.card_values, self.shop_order)
+        # CommunicationMod'un seçenek sırası: purge, alınabilir kartlar, relic'ler, iksirler (fiyat <= altın)
+        order = ([("remove", -1)] if 0 <= purge <= gold else []) + \
+                [("card", i) for i, c in enumerate(cards) if 0 <= c[2] <= gold] + \
+                [("relic", i) for i, r in enumerate(relics) if 0 <= r[1] <= gold] + \
+                [("potion", i) for i, p in enumerate(pots) if 0 <= p[1] <= gold]
+        if want is None or want not in order or len(order) != len(gs.get("choice_list") or order):
+            self._shop_done.add(gs.get("floor"))
+            return "leave" if "leave" in cmds else None
+        return f"choose {order.index(want)}"
 
     def _chest(self, gs, ss, cmds, hp, max_hp, deck):
         if not ss.get("chest_open") and "choose" in cmds:

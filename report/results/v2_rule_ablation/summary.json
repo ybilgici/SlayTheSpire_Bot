@@ -1,0 +1,26 @@
+{
+ "seeds": "1000 new seeds, random.Random(20261220), official val/test excluded",
+ "rules": "v2 non-combat",
+ "rows": [
+  {
+   "variant": "v1 (no new rules)",
+   "completions": 656,
+   "rate": 0.656
+  },
+  {
+   "variant": "AoE rule only",
+   "completions": 655,
+   "rate": 0.655
+  },
+  {
+   "variant": "potion rules only",
+   "completions": 819,
+   "rate": 0.819
+  },
+  {
+   "variant": "both (v2)",
+   "completions": 819,
+   "rate": 0.819
+  }
+ ]
+}

@@ -11,7 +11,8 @@ from __future__ import annotations
 
 from typing import List, Optional, Tuple
 
-from stsbot.rules import campfire, card_pick, events, neow
+from stsbot import versions
+from stsbot.rules import campfire, card_pick, events, neow, shop as shop_rules
 from stsbot.rules import route_planner as rp
 from stsbot.sim import sts
 
@@ -28,19 +29,26 @@ def encounter_type(room: str) -> str:
 class GameDriver:
     def __init__(self, seed: int, ascension: int = 0, planner_overrides: Optional[dict] = None,
                  hp_model: Optional[dict] = None, planner_config: Optional[dict] = None,
-                 card_values: Optional[dict] = None):
+                 card_values: Optional[dict] = None, shop: Optional[bool] = None,
+                 shop_order: Optional[tuple] = None):
         """planner_overrides: ProjectedParams alanlarının üstüne yazılacak değerler (sadece veri
         toplamada kalibrasyon için; normal kullanımda None).
         hp_model / planner_config: data/hp_loss_model.json ve configs/planner.yaml yerine
         kullanılacak değerler (ölçüm araçları için; normal kullanımda None -> dosyalar)."""
         self.seed = seed
         self.planner_overrides = planner_overrides or {}
-        self.hp_model, self.planner_config = hp_model, planner_config
-        self.card_values = card_values              # None -> data/card_values.json
+        # Verilmeyen girdiler kural sürümünden (STSBOT_RULES, stsbot/versions.py) gelir.
+        r = versions.rules()
+        self.hp_model = hp_model if hp_model is not None else r["hp_model"]
+        self.planner_config = planner_config if planner_config is not None else r["planner_config"]
+        self.card_values = card_values if card_values is not None else r["card_values"]
+        self.shop = r["shop"] if shop is None else shop
+        self.shop_order = tuple(shop_order or (self.planner_config or {}).get("shop_order")
+                                or shop_rules.DEFAULT_ORDER)
         self.offers: List[List[str]] = []           # görülen kart ödülü teklifleri (ölçümler için)
         self.gc = sts.GameContext(sts.CharacterClass.IRONCLAD, seed, ascension)
         self.trace: List[tuple] = []
-        self.stats = {"elites": 0, "rests": 0, "smiths": 0, "fights": 0}
+        self.stats = {"elites": 0, "rests": 0, "smiths": 0, "fights": 0, "shop_buys": 0}
         self._graph: Optional[rp.MapGraph] = None
         self._opened_chest_floor = -1
         self._taken_card_floor = set()
@@ -167,10 +175,20 @@ class GameDriver:
         return acts[0][0]
 
     def _shop(self, info, acts):
-        for bits, t, *_ in acts:
-            if t == REWARD_SKIP:
-                return bits
-        return acts[-1][0]
+        skip = next((bits for bits, t, *_ in acts if t == REWARD_SKIP), acts[-1][0])
+        if not self.shop:
+            return skip
+        want = shop_rules.plan(info["gold"], [n for n, _ in info["deck"]],
+                               sum(p is None for p in info["potions"]), info.get("shop_cards", []),
+                               info.get("shop_relics", []), info.get("shop_potions", []),
+                               info.get("remove_cost", -1), self.card_values, self.shop_order)
+        kind_type = {"card": REWARD_CARD, "relic": REWARD_RELIC, "potion": REWARD_POTION, "remove": REWARD_REMOVE}
+        if want is not None:
+            for bits, t, i1, _, _ in acts:
+                if t == kind_type[want[0]] and (want[0] == "remove" or i1 == want[1]):
+                    self.stats["shop_buys"] += 1
+                    return bits
+        return skip
 
     def _treasure(self, info, acts):
         valid = {a[2]: a[0] for a in acts}

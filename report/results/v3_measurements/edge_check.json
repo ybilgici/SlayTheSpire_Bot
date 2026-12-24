@@ -1,0 +1,8 @@
+{"seeds": "1500 training seeds, TrainingSeedSampler(424242), same for all rows", "agent": "ImprovedHeuristicAgent", "tables": "v3",
+ "rows": [
+  {"relic_value": 0, "shop_route": 0, "shop_buy": true,  "act1": 1325, "rate": 0.883, "elites_per_run": 0.23},
+  {"relic_value": 2, "shop_route": 0, "shop_buy": true,  "act1": 1300, "rate": 0.867, "elites_per_run": 0.51},
+  {"relic_value": 4, "shop_route": 0, "shop_buy": true,  "act1": 1236, "rate": 0.824, "elites_per_run": 1.13},
+  {"relic_value": 4, "shop_route": 0, "shop_buy": false, "act1": 1197, "rate": 0.798, "elites_per_run": 1.06},
+  {"relic_value": 0, "shop_route": 2, "shop_buy": true,  "act1": 1314, "rate": 0.876, "elites_per_run": 0.27},
+  {"relic_value": 0, "shop_route": 0, "shop_buy": false, "act1": 1279, "rate": 0.853, "elites_per_run": 0.23}]}

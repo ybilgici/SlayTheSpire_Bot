@@ -529,6 +529,8 @@ def load_projected_params(cards_added: int = 0, hp_model: Optional[dict] = None,
         p.boss_hp_frac = float(planner["boss_hp_frac"])
     if "relic_value" in planner:
         p.relic_value = float(planner["relic_value"])
+    if "shop" in planner:
+        p.shop = float(planner["shop"])
     model = hp_model if hp_model is not None else (load_json("data/hp_loss_model.json") or {})
     for key, attr in [("normal_easy", "loss_easy"), ("normal_hard", "loss_hard"), ("elite", "loss_elite")]:
         if key in model:
