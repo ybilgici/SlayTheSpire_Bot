@@ -58,10 +58,10 @@ class _BattleView:
         return dict(self._table)
 
 
-def play_battle(bc, max_steps: int = 3000) -> str:
+def play_battle(bc, max_steps: int = 3000, agent_cls=HeuristicAgent) -> str:
     """Savaşı heuristik ajanla sonuna kadar oynar. Dönüş: bc.outcome (çıkmazda 'STUCK')."""
     view = _BattleView(bc)
-    agent = HeuristicAgent(view)
+    agent = agent_cls(view)
     for _ in range(max_steps):
         if bc.outcome != "UNDECIDED":
             return bc.outcome
@@ -74,7 +74,8 @@ def play_battle(bc, max_steps: int = 3000) -> str:
 
 # ------------------------------------------------------------------ run toplama
 def collect_runs(seeds: List[int], card_values: Optional[dict] = None, hp_model: Optional[dict] = None,
-                 planner_config: Optional[dict] = None, planner_overrides: Optional[dict] = None) -> dict:
+                 planner_config: Optional[dict] = None, planner_overrides: Optional[dict] = None,
+                 agent_cls=HeuristicAgent, driver_extra: Optional[dict] = None) -> dict:
     """Heuristik ajanla tam Act 1 run'ları. Dönüş:
     hp_rows   : hp_loss CSV satırları (episode_seed, category, cards_taken, hp_start, hp_end)
                 hp_end = Burning Blood'dan ÖNCEKİ HP (brüt kayıp; planlayıcı iyileşmeyi ayrıca ekler),
@@ -85,8 +86,10 @@ def collect_runs(seeds: List[int], card_values: Optional[dict] = None, hp_model:
     runs      : run başına özet (act1_complete, kat)"""
     kwargs = dict(card_values=card_values, hp_model=hp_model, planner_config=planner_config,
                   planner_overrides=planner_overrides)
-    env = StsAct1Env(phase=2, fixed_seeds=list(seeds), driver_kwargs={k: v for k, v in kwargs.items() if v is not None})
-    agent = HeuristicAgent(env)
+    dk = {k: v for k, v in kwargs.items() if v is not None}
+    dk.update(driver_extra or {})
+    env = StsAct1Env(phase=2, fixed_seeds=list(seeds), driver_kwargs=dk)
+    agent = agent_cls(env)
     out = {"hp_rows": [], "snapshots": [], "encounters": [], "offers": [], "runs": []}
     for _ in range(len(seeds)):
         obs, _ = env.reset()
@@ -139,6 +142,9 @@ class SimCardEvaluator:
     da ayrışabilir (simülatör tek bir sıralı RNG kullanıyor), bu yüzden eşleşme kısmi.
     Relic'ler anlık görüntüden kurulmaz: sadece başlangıç relic'i (Burning Blood) vardır."""
 
+    def __init__(self, agent_cls=HeuristicAgent):
+        self.agent_cls = agent_cls
+
     def evaluate(self, context: dict, added_card: Optional[str], seed: int) -> float:
         snap = context["snapshot"]
         gc = sts.GameContext(sts.CharacterClass.IRONCLAD, int(seed), 0)
@@ -153,7 +159,7 @@ class SimCardEvaluator:
         gc.cur_hp = min(int(snap.get("hp", gc.max_hp)), gc.max_hp)
         hp_start = gc.cur_hp
         bc = sts.BattleContext.from_encounter(gc, context["encounter"])
-        outcome = play_battle(bc)
+        outcome = play_battle(bc, agent_cls=self.agent_cls)
         won = outcome == "PLAYER_VICTORY"
         # from_encounter savaşında bc.exit(gc) kullanılamaz (oyun akışı yok); Burning Blood elle: +6.
         hp_end = min(gc.max_hp, bc.hp + BURNING_BLOOD_HEAL) if won else 0
@@ -169,12 +175,14 @@ class SimPlannerEvaluator:
     """planner_grid aracının adaptörü: verilen planlayıcı parametreleri + ölçülmüş HP modeliyle bir
     heuristik tam Act 1 run'ı. Savaş politikası ve diğer kurallar sabit (kart değerleri dahil)."""
 
-    def __init__(self, hp_loss_model: dict, card_values: Optional[dict] = None):
+    def __init__(self, hp_loss_model: dict, card_values: Optional[dict] = None, agent_cls=HeuristicAgent,
+                 driver_extra: Optional[dict] = None):
         self.hp_model, self.card_values = hp_loss_model, card_values
+        self.agent_cls, self.driver_extra = agent_cls, driver_extra
 
     def evaluate(self, params: dict, seed: int) -> Dict[str, int]:
         r = collect_runs([int(seed)], card_values=self.card_values, hp_model=self.hp_model,
-                         planner_config=dict(params))
+                         planner_config=dict(params), agent_cls=self.agent_cls, driver_extra=self.driver_extra)
         return {"act1_complete": r["runs"][0]["act1_complete"]}
 
 

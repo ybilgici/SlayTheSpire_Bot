@@ -28,7 +28,18 @@ runAtGameStart=true
 Oyunu "Play with mods" ile açın (BaseMod + CommunicationMod). Bot ana menüden Ironclad, Ascension 0 run'ını
 kendisi başlatır ve Act 1 bitince ya da ölünce durur.
 
-İsteğe bağlı ortam değişkenleri: `STSBOT_MODEL` (başka model; `random` = rastgele politika, kuru deneme için),
+Sürüm seçimi: `command=` satırının sonuna sürüm adı yazılır (`stsbot/versions.py`). Sürüm, savaş modelini ve
+savaş dışı kuralları (kart değerleri, HP modeli, planlayıcı, dükkân) birlikte seçer:
+
+| argüman | model | savaş dışı |
+|---|---|---|
+| `v1` (varsayılan) | `models/bc_ppo_final.zip` | v1 tabloları, dükkân yok |
+| `v2` | `models/bc_ppo_improved.zip` | v1 tabloları, dükkân yok |
+| `v3` | `models/bc_ppo_v3.zip` | v3 tabloları (iyileştirilmiş öğretmenle yeniden ölçüldü), dükkânda alışveriş |
+
+Örnek: `command=C:/.../.venv/Scripts/python.exe C:/.../stsbot/real_game/comm_bot.py v3`
+
+İsteğe bağlı ortam değişkenleri: `STSBOT_MODEL` (argüman yoksa model yolu; `random` = rastgele politika),
 `STSBOT_SEED` (sabit seed ile başlat).
 
 ## Çıktılar
@@ -41,4 +52,4 @@ kendisi başlatır ve Act 1 bitince ya da ölünce durur.
 - Savaş ortasındaki el seçim ekranı (`HAND_SELECT`: Armaments, Burning Pact, Warcry, True Grit+) kayıtta yoktu;
   CommunicationMod belgelerine göre yazıldı, canlı denemede doğrulanmalı.
 - Neow seçenekleri İngilizce metinden tanınır (oyun dili İngilizce olmalı).
-- Shop'a girilmez (simülatördeki kapsam kararı). Event seçenek sırası simülatörünkiyle aynı varsayılır.
+- v1/v2 dükkâna girmez; v3 girer ve `stsbot/rules/shop.py` ile alışveriş yapar. Event seçenek sırası simülatörünkiyle aynı varsayılır.

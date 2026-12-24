@@ -366,6 +366,17 @@ py::dict gameInfo(const GameContext &gc) {
             d["gold_count"] = r.goldRewardCount;
             break;
         }
+        case ScreenState::SHOP_ROOM: {                       // dükkân içeriği; fiyat -1 = satıldı
+            const auto &s = gc.info.shop;
+            py::list cards, rel, pot;
+            for (int i = 0; i < 7; ++i)
+                cards.append(py::make_tuple(cardName(s.cards[i].getId()), s.cards[i].isUpgraded(), s.cardPrice(i)));
+            for (int i = 0; i < 3; ++i) rel.append(py::make_tuple(relicName(s.relics[i]), s.relicPrice(i)));
+            for (int i = 0; i < 3; ++i) pot.append(py::make_tuple(potionName(s.potions[i]), s.potionPrice(i)));
+            d["shop_cards"] = cards; d["shop_relics"] = rel; d["shop_potions"] = pot;
+            d["remove_cost"] = s.removeCost;
+            break;
+        }
         case ScreenState::CARD_SELECT: {
             d["select_type"] = safeName(selectScreenNames, static_cast<int>(gc.info.selectScreenType));
             d["to_select"] = gc.info.toSelectCount;

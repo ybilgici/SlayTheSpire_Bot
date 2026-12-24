@@ -1,0 +1,13 @@
+# v3 planlayıcı (scripts/run_measurements_v3.py + uç kontrolü, 21 Aralık; hepsi eğitim seed'leri)
+# Grid (relic_value 4-12 x shop 0-4, 400 seed): relic_value=4, shop=0 en iyi; ikisi de grid'in ucunda.
+# Uç kontrolü (1.500 ortak eğitim seed'i, dükkân alımı açık): relic_value 0 -> %88,3, 2 -> %86,7, 4 -> %82,4.
+# Yani bu bot için elite savaşmak Act 1 tamamlamayı DÜŞÜRÜYOR; dükkâna yönelmek (shop>0) de kazandırmıyor,
+# yoldaki dükkândan alışveriş ise +3 puan (%85,3 -> %88,3).
+boss_hp_frac: 0.5
+relic_value: 0
+shop: 0
+shop_order:
+- card
+- potion
+- remove
+- relic
