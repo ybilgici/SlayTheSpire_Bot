@@ -29,6 +29,13 @@ from stsbot.env import StsAct1Env
 from stsbot.seeds import load_fixed_seeds
 
 ROOT = Path(__file__).resolve().parents[2]
+# Ödül ablasyonu: sadece EĞİTİM ortamının ödülü değişir; değerlendirme metrikleri ödülden bağımsızdır
+# (kazanma oranı, kazanılan savaşta kaybedilen HP, Act 1 tamamlama).
+REWARDS = {
+    "full": None,                                                          # Eq. 2 (varsayılan)
+    "sparse": dict(win_base=1.0, hp_term=0.0, beta=0.0, loss=-1.0),        # sadece kazan/kaybet
+    "linear": dict(win_base=1.0, hp_term=1.0, beta=0.0, loss=-2.0),        # karesel HP cezası yok
+}
 PANEL = list(range(910000, 910200))
 EVAL_EVERY = 24576
 AVG_COMBAT_STEPS = 30            # DQN epsilon takvimi için faz-1 episode sayısı tahmini (ölçüldü: ~28-32)
@@ -60,7 +67,7 @@ def eval_panel(kind, model=None):
     env = StsAct1Env(phase=1, rng_seed=0, strict=True)
     rng = np.random.default_rng(0)
     pol = _policy_fn(kind, model, env, rng)
-    wins, rewards = 0, []
+    wins, rewards, hp_lost = 0, [], []
     for s in PANEL:
         obs, _ = env.reset(seed=s)
         done, tot, info = False, 0.0, {}
@@ -70,8 +77,11 @@ def eval_panel(kind, model=None):
             done = t or tr
         wins += int(bool(info.get("won")))
         rewards.append(tot)
+        if info.get("won"):
+            hp_lost.append(max(0, info["hp_start"] - info["hp_end_before_heal"]))
     env.close()
-    return dict(win_rate=wins / len(PANEL), mean_reward=float(np.mean(rewards)))
+    return dict(win_rate=wins / len(PANEL), mean_reward=float(np.mean(rewards)),
+                hp_lost_per_win=float(np.mean(hp_lost)) if hp_lost else float("nan"))
 
 
 def eval_act1(kind, model=None, seeds=None):
@@ -90,7 +100,7 @@ def eval_act1(kind, model=None, seeds=None):
     return k / len(seeds)
 
 
-def train_one(algo, seed, steps, out: Path, n_envs=2):
+def train_one(algo, seed, steps, out: Path, n_envs=2, reward="full"):
     from sb3_contrib import MaskablePPO
     from stable_baselines3.common.vec_env import SubprocVecEnv
     from stsbot.dqn import DQNAgent, DQNConfig
@@ -98,7 +108,11 @@ def train_one(algo, seed, steps, out: Path, n_envs=2):
     cfg = yaml.safe_load((ROOT / "configs" / f"{algo}.yaml").read_text())
     out.mkdir(parents=True, exist_ok=True)
     curve, t0 = [], time.time()
-    mk = lambda i: StsAct1Env(phase=1, rng_seed=1000 * seed + i, strict=True)
+    from stsbot.config import load_config
+    train_cfg = load_config("configs/default.yaml")
+    if REWARDS[reward]:
+        train_cfg = dict(train_cfg, reward=dict(train_cfg["reward"], **REWARDS[reward]))
+    mk = lambda i: StsAct1Env(phase=1, rng_seed=1000 * seed + i, strict=True, cfg=train_cfg)
     if algo == "ppo":
         env = SubprocVecEnv([partial(mk, i) for i in range(n_envs)], start_method="fork")
         keys = ("learning_rate", "n_steps", "batch_size", "n_epochs", "gamma", "gae_lambda", "clip_range",
@@ -140,7 +154,7 @@ def train_one(algo, seed, steps, out: Path, n_envs=2):
                 print(algo, seed, curve[-1], round(time.time() - t0), flush=True)
         model.save(out / "final_model.pt")
         env.close()
-    final = dict(algo=algo, seed=seed, steps=steps, train_seconds=round(time.time() - t0),
+    final = dict(algo=algo, reward=reward, seed=seed, steps=steps, train_seconds=round(time.time() - t0),
                  final_panel=curve[-1], act1_complete=eval_act1(algo, model))
     with open(out / "curve.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=sorted({k for c in curve for k in c}))
@@ -158,6 +172,7 @@ def main():
     ap.add_argument("--algos", nargs="+", default=["ppo", "dqn"])
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--references", action="store_true", help="random ve heuristik referanslarını da ölç")
+    ap.add_argument("--reward", choices=sorted(REWARDS), default="full", help="eğitim ödülü (ablasyon)")
     a = ap.parse_args()
     a.output.mkdir(parents=True, exist_ok=True)
     if a.references:
@@ -168,7 +183,7 @@ def main():
         for s in a.seeds:
             if (a.output / f"{algo}_seed{s}" / "final.json").exists():
                 continue
-            train_one(algo, s, a.steps, a.output / f"{algo}_seed{s}")
+            train_one(algo, s, a.steps, a.output / f"{algo}_seed{s}", reward=a.reward)
 
 
 if __name__ == "__main__":
