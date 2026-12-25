@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning to Clear Act 1 of Slay the Spire</title>
+<meta name="description" content="CMP4501 Fall 2026 project: an Ironclad agent that clears Act 1 of Slay the Spire, trained in the sts_lightspeed simulator with PPO, DQN and behaviour cloning, and played live in the real game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kreon:wght@400;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  :root {
+    --paper: #f4f6f8;
+    --ink: #1c2230;
+    --muted: #5b6475;
+    --rule: #d7dce3;
+    --red: #9e2b25;
+    --gold: #c8962c;
+    --panel: #ffffff;
+    --measure: 44rem;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 1.0625rem/1.6 "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  }
+  a { color: var(--red); text-underline-offset: .18em; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3 { font-family: "Kreon", Georgia, serif; font-weight: 600; line-height: 1.15; margin: 0; }
+  .wrap { max-width: 60rem; margin: 0 auto; padding: 0 1.5rem; }
+  .prose { max-width: var(--measure); }
+
+  /* title block */
+  header { text-align: center; padding: 4.5rem 0 2.5rem; }
+  header h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 700; letter-spacing: -.01em; max-width: 24ch; margin: 0 auto; }
+  .venue { color: var(--muted); margin: .9rem 0 1.6rem; }
+  .authors { font-size: 1.15rem; margin: 0; }
+  .authors span { display: inline-block; margin: 0 .55rem; }
+  .affil { color: var(--muted); margin: .3rem 0 1.8rem; }
+  .links { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+  .links a {
+    display: inline-block; padding: .55rem 1.1rem; border-radius: 999px; text-decoration: none;
+    background: var(--ink); color: #fff; font-weight: 600; font-size: .98rem;
+  }
+  .links a.secondary { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+  /* the climb: hero figure */
+  .climb { margin: 1rem auto 0; }
+  .climb svg { width: 100%; height: auto; display: block; }
+  .climb figcaption { color: var(--muted); font-size: .95rem; max-width: var(--measure); margin: .8rem auto 0; text-align: center; }
+
+  section { padding: 3.2rem 0 1rem; }
+  section h2 { font-size: 1.85rem; margin-bottom: 1rem; }
+  h3 { font-size: 1.3rem; margin: 2rem 0 .6rem; }
+  p { margin: 0 0 1rem; }
+  .lead { font-size: 1.15rem; }
+  hr { border: 0; border-top: 1px solid var(--rule); margin: 0; }
+
+  figure { margin: 1.6rem 0; }
+  figure > img { max-width: 46rem; }
+  .two figure > img { max-width: none; }
+  figure img { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--rule); border-radius: 6px; }
+  figure figcaption { color: var(--muted); font-size: .95rem; margin-top: .6rem; max-width: var(--measure); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+
+  /* videos */
+  .videos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 1.2rem; }
+  @media (max-width: 860px) { .videos { grid-template-columns: 1fr; } }
+  .clip { margin: 0; }
+  .clip .frame {
+    aspect-ratio: 16 / 9; background: var(--ink); border-radius: 6px; overflow: hidden;
+    display: grid; place-items: center; color: #c9cfda; text-align: center; padding: 1rem; font-size: .95rem;
+  }
+  .clip video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .clip h3 { margin: .8rem 0 .2rem; font-size: 1.15rem; }
+  .clip p { color: var(--muted); font-size: .95rem; margin: 0; }
+  .clip strong { color: var(--ink); }
+
+  /* tables */
+  .table-scroll { overflow-x: auto; margin: 1.2rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .98rem; background: var(--panel); }
+  th, td { padding: .55rem .8rem; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--ink); }
+  tr.best td { font-weight: 600; }
+  caption { caption-side: bottom; text-align: left; color: var(--muted); font-size: .92rem; padding-top: .6rem; }
+
+  /* approach diagram */
+  .diagram svg { width: 100%; height: auto; display: block; }
+
+  /* findings: a real list of independent results */
+  .findings { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1.4rem; }
+  .findings li { border-left: 3px solid var(--red); padding: .1rem 0 .1rem 1.1rem; max-width: var(--measure); }
+  .findings h3 { margin: 0 0 .3rem; }
+
+  .eq { overflow-x: auto; margin: 1rem 0 1.2rem; }
+  pre {
+    background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.1rem;
+    overflow-x: auto; font-size: .88rem; line-height: 1.5;
+  }
+  footer { color: var(--muted); font-size: .92rem; padding: 3rem 0 4rem; }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <h1>Learning to Clear Act 1 of Slay the Spire</h1>
+  <p class="venue">CMP4501 Introduction to Artificial Intelligence and Expert Systems, Fall 2026</p>
+  <p class="authors"><span>Yiğit Mecit Bilgici</span><span>Süleyman {{SURNAME_2}}</span><span>Ege Öznehir</span></p>
+  <p class="affil">Bahçeşehir University</p>
+  <nav class="links" aria-label="Project links">
+    <a href="https://github.com/ybilgici/SlayTheSpire_Bot#readme">Report</a>
+    <a href="https://github.com/ybilgici/SlayTheSpire_Bot">Code</a>
+    <a class="secondary" href="#videos">Videos</a>
+    <a class="secondary" href="https://github.com/ybilgici/SlayTheSpire_Bot/tree/main/report/results">Raw results</a>
+  </nav>
+</header>
+
+<figure class="climb wrap" aria-labelledby="climb-cap">
+  <svg viewBox="0 0 960 250" role="img" aria-label="An Act 1 run drawn as sixteen floors, with the floors the agent visits and where runs are lost">
+    <!-- the climb line -->
+    <path d="M40 200 C 160 200, 200 170, 300 160 S 470 120, 560 110 S 760 70, 900 50" fill="none" stroke="#d7dce3" stroke-width="10" stroke-linecap="round"/>
+    <path d="M40 200 C 160 200, 200 170, 300 160 S 470 120, 560 110 S 760 70, 900 50" fill="none" stroke="#1c2230" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- floors (illustrative route of one run) -->
+    <g font-family="Kreon, Georgia, serif" font-size="15" text-anchor="middle" fill="#1c2230">
+      <g><circle cx="40" cy="200" r="16" fill="#fff" stroke="#1c2230" stroke-width="2"/><text x="40" y="205">N</text></g>
+      <g><circle cx="105" cy="199" r="15" fill="#fff" stroke="#1c2230" stroke-width="2"/><text x="105" y="204">⚔</text></g>
+      <g><circle cx="165" cy="194" r="15" fill="#fff" stroke="#1c2230" stroke-width="2"/><text x="165" y="199">?</text></g>
+      <g><circle cx="225" cy="182" r="15" fill="#fff" stroke="#1c2230" stroke-width="2"/><text x="225" y="187">⚔</text></g>
+      <g><circle cx="285" cy="163" r="15" fill="#fff" stroke="#1c2230" stroke-width="2"/><text x="285" y="168">$</text></g>
+      <g><circle cx="345" cy="153" r="15" fill="#fff" stroke="#1c2230" stroke-width="2"/><text x="345" y="158">⚔</text></g>
+      <g><circle cx="405" cy="143" r="15" fill="#fff" stroke="#1c2230" stroke-width="2"/><text x="405" y="148">🔥</text></g>
+      <g><circle cx="465" cy="130" r="15" fill="#fff" stroke="#1c2230" stroke-width="2"/><text x="465" y="135">⚔</text></g>
+      <g><circle cx="525" cy="116" r="15" fill="#fff" stroke="#1c2230" stroke-width="2"/><text x="525" y="121">?</text></g>
+      <g><circle cx="585" cy="108" r="15" fill="#fff" stroke="#1c2230" stroke-width="2"/><text x="585" y="113">▣</text></g>
+      <g><circle cx="645" cy="100" r="15" fill="#fff" stroke="#c8962c" stroke-width="2.5"/><text x="645" y="105">☠</text></g>
+      <g><circle cx="705" cy="90" r="15" fill="#fff" stroke="#1c2230" stroke-width="2"/><text x="705" y="95">⚔</text></g>
+      <g><circle cx="765" cy="79" r="15" fill="#fff" stroke="#1c2230" stroke-width="2"/><text x="765" y="84">?</text></g>
+      <g><circle cx="825" cy="66" r="15" fill="#fff" stroke="#1c2230" stroke-width="2"/><text x="825" y="71">🔥</text></g>
+      <g><circle cx="900" cy="50" r="27" fill="#fbeceb" stroke="#9e2b25" stroke-width="3"/><text x="900" y="56" font-size="17" font-weight="700" fill="#9e2b25">Boss</text></g>
+    </g>
+    <g font-family="Source Sans 3, system-ui, sans-serif" font-size="14" fill="#5b6475">
+      <text x="40" y="238" text-anchor="middle">floor 0</text>
+      <text x="645" y="138" text-anchor="middle">elite</text>
+      <text x="900" y="104" text-anchor="middle">floor 16</text>
+      <text x="40" y="40">The rules choose the path.</text>
+      <text x="40" y="60">The network plays every fight on it.</text>
+    </g>
+    <g font-family="Kreon, Georgia, serif" fill="#1c2230">
+      <text x="600" y="206" font-size="38" font-weight="700">81.3%</text>
+      <text x="740" y="190" font-size="15" fill="#5b6475" font-family="Source Sans 3, system-ui, sans-serif">of 1,000 new runs reach</text>
+      <text x="740" y="208" font-size="15" fill="#5b6475" font-family="Source Sans 3, system-ui, sans-serif">and beat the boss.</text>
+      <text x="740" y="226" font-size="15" fill="#5b6475" font-family="Source Sans 3, system-ui, sans-serif">A random agent clears 1.</text>
+    </g>
+  </svg>
+  <figcaption id="climb-cap">One Act 1 run, drawn as a climb: Neow (N), fights (⚔), events (?), a shop ($), campfires (🔥), treasure (▣), an elite (☠) and the boss. The route is illustrative; the number is the final agent's measured result.</figcaption>
+</figure>
+
+<hr>
+
+<section id="abstract">
+  <div class="wrap"><div class="prose">
+    <h2>Abstract</h2>
+    <p class="lead">Slay the Spire is a deck-building card game in which one health pool has to last a whole run of battles. We train an agent that plays the Ironclad and must clear the first act, about 15 floors and 120 combat decisions ending in a boss fight, from partial information and with a 76-way masked action set.</p>
+    <p>We built a Gymnasium environment on top of the sts_lightspeed C++ simulator. The network learns combat; the decisions between combats (route, card rewards, campfires, shops) are rules whose parameters we measured in the simulator. Trained from scratch with the same budget over 5 seeds, PPO and DQN both learn to fight (93.4% and 91.8% combat wins) and clear Act 1 in 47.5% and 43.7% of new runs, with PPO learning faster. Starting PPO from behaviour cloning of a hand-written teacher lifts this to 81.3% after two teacher improvements, though the student stays a few points below its teacher. The same network plays the real game through CommunicationMod.</p>
+  </div></div>
+</section>
+
+<section id="videos">
+  <div class="wrap">
+    <h2>The agent in the real game</h2>
+    <p class="prose">Live runs through CommunicationMod, with no human input.</p>
+    <div class="two">
+      <figure class="clip">
+        <div class="frame"><video controls preload="metadata" playsinline data-src="assets/videos/final.mp4" poster="assets/videos/final.jpg"></video></div>
+        <h3>Clearing Act 1</h3>
+        <p>A live run that ends with the Act 1 boss defeated.</p>
+      </figure>
+      <figure class="clip">
+        <div class="frame"><video controls preload="metadata" playsinline data-src="assets/videos/failure.mp4" poster="assets/videos/failure.jpg"></video></div>
+        <h3>Blooper: stuck in a loop</h3>
+        <p>Skip to 4:00. Facing one 21-HP slime on the boss floor, the agent blocks and ends its turn again and again instead of attacking, and is worn down from 19 to 7 HP.</p>
+      </figure>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Training stage (v3 pipeline)</th><th>Act 1 clears in simulation</th></tr></thead>
+        <tbody>
+          <tr><td>Early: untrained network</td><td>5 of 100</td></tr>
+          <tr><td>Middle: after behaviour cloning</td><td>82 of 100</td></tr>
+          <tr class="best"><td>Final: after PPO fine-tuning</td><td>81.3% of 1,000</td></tr>
+        </tbody>
+        <caption>The rules between fights are the same at every stage; only the combat network changes.</caption>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="approach">
+  <div class="wrap">
+    <h2>Approach</h2>
+    <div class="diagram">
+      <svg viewBox="0 0 960 300" role="img" aria-label="System overview: the simulator feeds a Gymnasium environment; a learned combat network and measured rules act in it; the same network plays the real game through CommunicationMod">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6475"/></marker>
+        </defs>
+        <g font-family="Source Sans 3, system-ui, sans-serif" font-size="14" fill="#1c2230">
+          <rect x="20" y="40" width="200" height="96" rx="8" fill="#fff" stroke="#1c2230" stroke-width="1.5"/>
+          <text x="120" y="70" text-anchor="middle" font-family="Kreon, Georgia, serif" font-size="17" font-weight="600">sts_lightspeed</text>
+          <text x="120" y="92" text-anchor="middle" fill="#5b6475">C++ game simulator</text>
+          <text x="120" y="112" text-anchor="middle" fill="#5b6475">our pybind11 bindings</text>
+
+          <rect x="280" y="40" width="220" height="96" rx="8" fill="#fff" stroke="#1c2230" stroke-width="1.5"/>
+          <text x="390" y="70" text-anchor="middle" font-family="Kreon, Georgia, serif" font-size="17" font-weight="600">StsAct1Env</text>
+          <text x="390" y="92" text-anchor="middle" fill="#5b6475">4,686-dim observation</text>
+          <text x="390" y="112" text-anchor="middle" fill="#5b6475">76 masked actions, reward</text>
+
+          <rect x="560" y="18" width="380" height="64" rx="8" fill="#fbeceb" stroke="#9e2b25" stroke-width="2"/>
+          <text x="580" y="44" font-family="Kreon, Georgia, serif" font-size="17" font-weight="600" fill="#9e2b25">Combat network (learned)</text>
+          <text x="580" y="66" fill="#1c2230">PPO · DQN · behaviour cloning → PPO</text>
+
+          <rect x="560" y="96" width="380" height="64" rx="8" fill="#fff" stroke="#1c2230" stroke-width="1.5"/>
+          <text x="580" y="122" font-family="Kreon, Georgia, serif" font-size="17" font-weight="600">Rules between fights (measured)</text>
+          <text x="580" y="144" fill="#5b6475">card values, HP-loss model, route planner, shop</text>
+
+          <rect x="280" y="206" width="220" height="74" rx="8" fill="#fff" stroke="#1c2230" stroke-width="1.5"/>
+          <text x="390" y="236" text-anchor="middle" font-family="Kreon, Georgia, serif" font-size="17" font-weight="600">Real game</text>
+          <text x="390" y="258" text-anchor="middle" fill="#5b6475">CommunicationMod bridge</text>
+
+          <rect x="560" y="206" width="380" height="74" rx="8" fill="#fff" stroke="#1c2230" stroke-width="1.5"/>
+          <text x="580" y="236" font-family="Kreon, Georgia, serif" font-size="17" font-weight="600">Same observation, same network</text>
+          <text x="580" y="258" fill="#5b6475">JSON state → simulator format → 4,686-dim vector</text>
+        </g>
+        <g stroke="#5b6475" stroke-width="1.5" fill="none">
+          <path d="M220 88H276" marker-end="url(#arr)"/>
+          <path d="M500 70H556" marker-end="url(#arr)"/>
+          <path d="M500 112H556" marker-end="url(#arr)"/>
+          <path d="M750 164V202" marker-end="url(#arr)"/>
+          <path d="M556 243H504" marker-end="url(#arr)"/>
+        </g>
+      </svg>
+    </div>
+    <div class="prose">
+      <p>The combat network outputs a distribution over 76 actions (play hand card <em>i</em> on target <em>j</em>, use potion <em>k</em>, end turn, pick an option on a selection screen); illegal actions are masked out. The observation shows the hand, the counts of the draw, discard and exhaust piles but never their order, each enemy's HP and intent, relics and potions.</p>
+      <p>Every combat ends with one reward, so keeping HP for later fights is part of the objective:</p>
+      <div class="eq" data-tex="R_{\text{combat}}=\begin{cases}1+\dfrac{HP_{\text{end}}}{HP_{\max}}-2\left(\dfrac{\Delta HP}{HP_{\max}}\right)^{2} & \text{win}\\[1mm] -2 & \text{death}\end{cases}"></div>
+      <p>We compare <strong>PPO</strong> (clipped policy gradient, stochastic exploration with an entropy bonus) and <strong>DQN</strong> (masked TD targets, ε-greedy from 1 to 0.05, replay and a target network), both from scratch, and <strong>BC→PPO</strong>: clone a rule-based teacher on 2,000 runs, warm up the critic, then fine-tune with PPO at a small step size. The full equations and hyperparameters are in the <a href="https://github.com/ybilgici/SlayTheSpire_Bot#3-methodology">report</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+
+    <h3>PPO vs DQN, from scratch, 5 seeds each</h3>
+    <div class="two">
+      <figure>
+        <img src="assets/fig/ppo_vs_dqn.png" alt="Learning curves: combat win rate against training steps for PPO and DQN, mean of 5 seeds with one standard deviation shaded; PPO rises faster, both end near 92 to 93 percent">
+        <figcaption>Combat win rate on 200 fixed fights during training (mean ± 1 std over 5 seeds). PPO wins 88.9% after 25k steps, DQN 75.4%.</figcaption>
+      </figure>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Agent</th><th>Combat wins</th><th>Act 1 clears</th></tr></thead>
+          <tbody>
+            <tr><td>Random</td><td>59.0%</td><td>0.0%</td></tr>
+            <tr class="best"><td>PPO</td><td>93.4 ± 0.4%</td><td>47.5 ± 3.2%</td></tr>
+            <tr><td>DQN</td><td>91.8 ± 1.2%</td><td>43.7 ± 4.4%</td></tr>
+            <tr><td>Teacher (reference)</td><td>96.0%</td><td>88.0%</td></tr>
+          </tbody>
+          <caption>197k training steps each; Act 1 clears on 200 new runs. PPO's combat reward is significantly higher; the Act 1 gap is within the seed variation.</caption>
+        </table>
+      </div>
+    </div>
+
+    <h3>Behaviour cloning, and three versions of the teacher</h3>
+    <figure>
+      <img src="assets/fig/versions_act1.png" alt="Grouped bar chart of Act 1 completion for teacher and learned model in versions v1, v2 and v3, rising from 67.6 and 60.1 percent to 86.0 and 81.3 percent">
+      <figcaption>Act 1 completion on the same 1,000 new runs, with 95% intervals. v2 adds potion use to the teacher; v3 re-measures the route and shop rules. The learned model follows each improvement but stays 4–8 points below its teacher.</figcaption>
+    </figure>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Version</th><th>Teacher</th><th>Learned model</th><th>Elites per run</th><th>Potions per run (model)</th></tr></thead>
+        <tbody>
+          <tr><td>v1: heuristic teacher</td><td>67.6%</td><td>60.1%</td><td>0.79</td><td>0.01</td></tr>
+          <tr><td>v2: + potion rules</td><td>82.4%</td><td>77.8%</td><td>0.80</td><td>2.89</td></tr>
+          <tr class="best"><td>v3: + measured route, shop</td><td>86.0%</td><td>81.3%</td><td>0.23</td><td>2.75</td></tr>
+        </tbody>
+        <caption>Random agent: 0.1%. Each model trained once with an identical protocol.</caption>
+      </table>
+    </div>
+
+    <h3>Where runs are lost</h3>
+    <figure>
+      <img src="assets/fig/deaths_by_type.png" alt="Stacked horizontal bars of lost runs by encounter type for the three models; most losses are boss fights">
+      <figcaption>84–91% of lost runs end at the Act 1 boss. The agent reaches the boss with similar HP whether it then wins or loses, so the weakness is play inside the boss fight.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="findings">
+  <div class="wrap">
+    <h2>What we learned</h2>
+    <ul class="findings">
+      <li>
+        <h3>Using potions was worth 16 points</h3>
+        <p>The first teacher never used potions. Adding two potion rules raised the teacher from 65.6% to 81.9% Act 1 clears; a rule for area attacks, which we added at the same time after watching live runs, changed nothing (65.5%).</p>
+      </li>
+      <li>
+        <h3>In an Act-1-only task, fighting elites does not pay</h3>
+        <p>An elite costs about 33 HP and gives a relic that helps for only a few floors. Valuing that relic at zero instead of four gave 88.3% instead of 82.4% clears, with 0.23 instead of 1.13 elite fights per run.</p>
+        <figure><img src="assets/fig/planner_elites.png" alt="Act 1 completion falls and elite fights per run rise as the planner's relic value increases from 0 to 4"></figure>
+      </li>
+      <li>
+        <h3>Shops help on the way, not as a detour</h3>
+        <p>Buying in shops the route already passes added 3 points (85.3% → 88.3%). Steering the route towards shops did not help (87.6%).</p>
+      </li>
+      <li>
+        <h3>A perfect mock score meant nothing</h3>
+        <p>A PPO checkpoint that won every run in our early mock environment cleared 39 of 10,000 runs in the real simulator, no better than random play. All reported learning happened in the real simulator.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section id="real-game">
+  <div class="wrap"><div class="prose">
+    <h2>In the real game</h2>
+    <p>A bridge converts CommunicationMod's JSON into the simulator's state format, so the network sees the same 4,686 numbers in the real game. In the first two live runs the agent played without a single error: one cleared Act 1 against Slime Boss with 49 of 85 HP left, the other died to Hexaghost. Two runs test the bridge, not the success rate, which comes from the simulator.</p>
+  </div></div>
+</section>
+
+<section id="citation">
+  <div class="wrap">
+    <h2>Citation</h2>
+<pre>@misc{sts_act1_rl_2026,
+  title  = {Learning to Clear Act 1 of Slay the Spire with Reinforcement Learning},
+  author = {Bilgici, Yi{\u{g}}it Mecit and {{SURNAME_2}}, S{\"u}leyman and {\"O}znehir, Ege},
+  year   = {2026},
+  note   = {CMP4501 course project, Bah{\c{c}}e{\c{s}}ehir University},
+  url    = {https://github.com/ybilgici/SlayTheSpire_Bot}
+}</pre>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p>Simulator: <a href="https://github.com/gamerpuppy/sts_lightspeed">sts_lightspeed</a>. Live play: <a href="https://github.com/ForgottenArbiter/CommunicationMod">CommunicationMod</a>. Slay the Spire is a game by Mega Crit; this is a student project and is not affiliated with it.</p>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+  // Equation: render with KaTeX when it loads; otherwise show the TeX source.
+  window.addEventListener("load", function () {
+    document.querySelectorAll(".eq[data-tex]").forEach(function (el) {
+      var tex = el.getAttribute("data-tex");
+      try { katex.render(tex, el, { displayMode: true, throwOnError: false }); }
+      catch (e) { el.textContent = tex; }
+    });
+  });
+  // Videos: load each clip if its file exists; otherwise say which file is missing.
+  document.querySelectorAll("video[data-src]").forEach(function (v) {
+    var src = v.getAttribute("data-src");
+    var frame = v.parentElement;
+    function missing() {
+      frame.textContent = "Clip not added yet (" + src + ").";
+    }
+    v.addEventListener("error", missing);
+    v.src = src;
+  });
+</script>
+</body>
+</html>

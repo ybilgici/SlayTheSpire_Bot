@@ -6,6 +6,7 @@
 |---|---|
 | **Environment** | *Slay the Spire* (Ironclad, Ascension 0, Act 1), simulated with [sts_lightspeed](https://github.com/gamerpuppy/sts_lightspeed) through our own Gymnasium wrapper `StsAct1Env` (Gymnasium 1.x); live demo in the real game through [CommunicationMod](https://github.com/ForgottenArbiter/CommunicationMod) |
 | **Members** | Yiğit Mecit Bilgici ({{STUDENT_NO_1}}), Süleyman {{SURNAME_2}} ({{STUDENT_NO_2}}), Ege Öznehir ({{STUDENT_NO_3}}) |
+| **Project website** | https://ybilgici.github.io/SlayTheSpire_Bot/ (source: `docs/index.html`) |
 | **Code** | this repository |
 
 ## Abstract
@@ -44,8 +45,12 @@ We use the **sts_lightspeed** C++ simulator of *Slay the Spire* (Ironclad, Ascen
 
 The same policy plays the real game on Windows: `stsbot/real_game/` converts CommunicationMod's JSON into the simulator's state format, so the network sees exactly the same observation in both (see `docs/REAL_GAME.md`).
 
-> **Figure 1 – the environment.** {{FIGURE_1}}
-> *Left: the real game during a boss fight (Hexaghost). The agent sees its hand (bottom), energy (left), HP and block, and each enemy's HP and intent (the icon above the enemy, with the damage it will deal). Right: the Act 1 map with the route chosen by the planner.*
+<p align="center">
+  <img src="report/figures/live_combat.png" width="49%" alt="The agent playing Anger against a Fungi Beast in the real game">
+  <img src="report/figures/live_block.png" width="49%" alt="The agent blocking against a slime in the real game">
+</p>
+
+**Figure 1 – the environment (real game, played by our agent).** The agent sees its hand (bottom), energy (left orb, e.g. 1/3), its HP and block (78/80 with 5 block), and each enemy's HP and intent (the icon above the enemy; on the right, the slime announces a 10-damage attack). Left: playing Anger (0 energy, 9 damage) on a Fungi Beast. Right: playing Defend against a slime's attack.
 
 ### 2.2 MDP formulation
 
@@ -251,7 +256,7 @@ On the 200 official test seeds, used once, the v1 BC→PPO model completed 124/2
 
 ### 5.5 Real game (CommunicationMod)
 
-The v1 model played two complete live runs on Windows without any error or stuck state: one cleared Act 1 (Slime Boss, 49/85 HP left), one died to Hexaghost. These two runs show that the simulator-to-game bridge works end to end; they are not a success-rate estimate. Videos are in Section 7.
+The v1 model played two complete live runs on Windows without any error or stuck state: one cleared Act 1 (Slime Boss, 49/85 HP left), one died to Hexaghost. These two runs show that the simulator-to-game bridge works end to end; they are not a success-rate estimate. Videos of live runs, including a win and a failure, are in Section 7.
 
 ---
 
@@ -286,15 +291,29 @@ The whole gain comes from potions; the area-attack situation we noticed in the l
 
 ## 7. Videos
 
-Short clips of the live agent in the real game at three stages of the v3 training pipeline (same rules between combats; only the combat network changes):
+Live runs of our agent in the real game (CommunicationMod, no human input). The clips play inside this README.
 
-| Stage | Combat network | Act 1 completion in simulation | Clip |
-|---|---|---|---|
-| Early | untrained actor (`models/stages/v3_untrained.zip`) | 5 / 100 dev seeds | {{VIDEO_EARLY}} |
-| Middle | after behaviour cloning only (`models/stages/v3_bc_only.zip`) | 82 / 100 dev seeds | {{VIDEO_MIDDLE}} |
-| Final | after PPO fine-tuning (`models/bc_ppo_v3.zip`) | 81.3% of 1,000 new seeds | {{VIDEO_FINAL}} |
+### The agent clears Act 1
 
-A failure case (boss loss): {{VIDEO_FAILURE}}
+https://github.com/user-attachments/assets/REPLACE_WITH_act1_win
+
+*A live run that ends with the Act 1 boss defeated (2.5-minute clip).*
+
+### Blooper: when the policy gets stuck
+
+https://github.com/user-attachments/assets/REPLACE_WITH_blooper
+
+*Skip to the 4:00 mark.* On the boss floor, with only a single 21-HP slime left, the agent keeps blocking and ending its turn instead of attacking: the slime is still at its full 21 HP on turn 22, while the agent is worn down from 19 to 7 HP. This is the kind of degenerate loop a learned policy can fall into. A likely cause is our reward (Eq. 2): it punishes HP loss, blocking always avoids some of it, and the state barely changes from turn to turn, so the policy can keep repeating the same "safe" action without ever ending the fight.
+
+### Training stages
+
+The same out-of-combat rules with three combat networks from the v3 pipeline (live clips recorded with `comm_bot.py <model> v3`):
+
+| Stage | Combat network | Act 1 completion in simulation |
+|---|---|---|
+| Early | untrained actor (`models/stages/v3_untrained.zip`) | 5 / 100 dev seeds |
+| Middle | after behaviour cloning only (`models/stages/v3_bc_only.zip`) | 82 / 100 dev seeds |
+| Final | after PPO fine-tuning (`models/bc_ppo_v3.zip`) | 81.3% of 1,000 new seeds |
 
 ---
 

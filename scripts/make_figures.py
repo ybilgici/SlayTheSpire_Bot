@@ -51,7 +51,7 @@ def fig_versions():
         for xi, ri in zip(x + off, r):
             ax.text(xi, ri + 3.5, f"{ri:.1f}", ha="center", fontsize=9, color=INK)
     ax.axhline(100 * s["random"]["rate"], color=INK2, lw=1, ls="--")
-    ax.text(-.6, 4, f"random agent: {100 * s['random']['rate']:.1f}%", ha="left", fontsize=8.5, color=INK2)
+    ax.text(-.6, 6, f"random agent: {100 * s['random']['rate']:.1f}%", ha="left", fontsize=8.5, color=INK2)
     ax.set_xticks(x, ["v1\nheuristic teacher", "v2\n+ potion rules", "v3\n+ re-measured rules, shop"])
     ax.set_ylabel("Act 1 completion (%)")
     ax.set_ylim(0, 100)
@@ -168,6 +168,32 @@ def fig_deaths():
     save(fig, "deaths_by_type.png")
 
 
+def fig_reward():
+    d = RES / "reward_ablation"
+    if not (d / "summary.json").exists():
+        print("skip reward ablation (no results yet)")
+        return
+    S = json.loads((d / "summary.json").read_text())["variants"]
+    names = [("sparse", "win/loss only"), ("linear", "+ remaining HP"), ("full", "+ quadratic HP loss\n(ours, Eq. 2)")]
+    fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.3))
+    for ax, key, lab in [(axes[0], "act1", "Act 1 completion (%)"), (axes[1], "hp_lost_per_win", "HP lost per won combat")]:
+        for i, (k, _) in enumerate(names):
+            vals = np.array(S[k][key + "_per_seed"], float)
+            ax.scatter(np.full(len(vals), i) + np.linspace(-.12, .12, len(vals)), vals, s=22, color=C1, alpha=.55,
+                       zorder=3, linewidths=0)
+            ax.errorbar(i + .28, vals.mean(), yerr=vals.std(ddof=1), fmt="o", color=INK, ms=6, capsize=4, lw=1.2,
+                        zorder=4)
+            ax.text(i + .38, vals.mean(), f"{vals.mean():.1f}", va="center", fontsize=8.5, color=INK)
+        ax.set_xticks(range(3), [n for _, n in names], fontsize=8.5)
+        ax.set_xlim(-.5, 2.8)
+        ax.set_ylabel(lab)
+    axes[0].set_title("Act 1 completion, 200 new runs", fontsize=10, color=INK, loc="left")
+    axes[1].set_title("HP lost per won combat (lower is better)", fontsize=10, color=INK, loc="left")
+    fig.text(.01, -.04, "Dots: individual training seeds (PPO, 197k steps each). Black: mean ± 1 std over 5 seeds.",
+             fontsize=8.5, color=INK2)
+    save(fig, "reward_ablation.png")
+
+
 if __name__ == "__main__":
-    for f in (fig_versions, fig_bc, fig_ppo, fig_planner, fig_deaths, fig_methods):
+    for f in (fig_versions, fig_bc, fig_ppo, fig_planner, fig_deaths, fig_methods, fig_reward):
         f()
