@@ -47,11 +47,14 @@ evidence that live Act 1 play works.
 |---|---|---|---|
 | v1 "heuristic" | `stsbot/agents/heuristic_agent.py` (`HeuristicAgent`) | `bc_ppo_final.zip` (sha256 `5c98f207…03f9`) | Frozen 7 Dec model, unchanged. Never uses potions. |
 | v2 "improved heuristic" | `stsbot/agents/improved_heuristic_agent.py` (`ImprovedHeuristicAgent`) | `bc_ppo_improved.zip` (sha256 `6ef40c9b…63f6`) | Teacher adds potion use and multi-enemy kill rules. Same training protocol as v1. |
+| v3 "improved heuristic + re-measured rules + shop" | same teacher as v2 | `bc_ppo_v3.zip` (sha256 `3504654a…7fb9`) | Non-combat tables re-measured with the v2 teacher (`data/v3/`, `configs/planner_v3.yaml`); buys in shops. Trained under `STSBOT_RULES=v3`, same protocol. |
 
 v2 training protocol (identical to v1): 2,000 teacher demonstrations (`collect_bc --agent improved`), BC actor
 20 epochs, critic warm-up, PPO fine-tune 131,072 steps, continue 262,144 steps from the best checkpoint;
 checkpoint chosen on the same 100 development validation seeds. Curves: `report/results/learning_curves_v2/`.
 
 Paired comparison on 1,000 new seeds (official test seeds excluded, they were used on 7 Dec):
-`report/results/compare_v1_v2_20261220/summary.json`. Live bot model choice: first argument of
+`report/results/compare_v1_v2_20261220/summary.json` (v1, v2) and
+`report/results/compare_v1_v2_v3_20261221/summary.json` (v1, v2, v3; another new seed set).
+Versions bundle model + non-combat rules: `stsbot/versions.py`. Live bot model choice: first argument of
 `stsbot/real_game/comm_bot.py` (default v1).

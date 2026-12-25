@@ -76,3 +76,16 @@ def test_model_on_record(states):
         if ad.in_combat(gs) and gs.get("screen_type") == "NONE" and not ad.intents_pending(gs):
             cmd = bot.decide(msg)
             assert cmd.split()[0] in msg["available_commands"]
+
+
+def test_v3_shop(states):
+    """v3 dükkâna girer ve alınabilir bir ürün seçer; v2 dükkânı atlar."""
+    shop_room = next(m for m in states if (m.get("game_state") or {}).get("screen_type") == "SHOP_ROOM")
+    screen = next(m for m in states if (m.get("game_state") or {}).get("screen_type") == "SHOP_SCREEN"
+                  and "choose" in m["available_commands"])
+    v2, v3 = ad.Adapter(ad.random_policy(0), version="v2"), ad.Adapter(ad.random_policy(0), version="v3")
+    assert v2.decide(shop_room) == "proceed" and v2.decide(screen) == "leave"
+    assert v3.decide(shop_room) == "choose 0"
+    cmd = v3.decide(screen)
+    assert cmd.startswith("choose ")
+    assert int(cmd.split()[1]) < len(screen["game_state"]["choice_list"])

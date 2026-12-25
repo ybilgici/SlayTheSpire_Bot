@@ -1,0 +1,12 @@
+{
+ "algo": "ppo",
+ "seed": 1,
+ "steps": 196608,
+ "train_seconds": 521,
+ "final_panel": {
+  "steps": 196608,
+  "win_rate": 0.93,
+  "mean_reward": 1.3552074436529074
+ },
+ "act1_complete": 0.44
+}

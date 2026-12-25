@@ -1,0 +1,12 @@
+{
+ "random": {
+  "win_rate": 0.59,
+  "mean_reward": 0.05736502496829992,
+  "act1_complete": 0.0
+ },
+ "heuristic": {
+  "win_rate": 0.96,
+  "mean_reward": 1.5014115949808144,
+  "act1_complete": 0.88
+ }
+}

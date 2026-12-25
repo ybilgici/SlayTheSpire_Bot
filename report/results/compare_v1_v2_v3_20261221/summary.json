@@ -1,0 +1,246 @@
+{
+ "episodes": 1000,
+ "rng_seed": 2026122101,
+ "agents": [
+  "random",
+  "heuristic_v1",
+  "heuristic_v2",
+  "heuristic_v3",
+  "model_v1",
+  "model_v2",
+  "model_v3"
+ ],
+ "scope": "New paired seed set; official 200 test seeds were used on 7 Dec and are excluded",
+ "model_sha256": {
+  "model_v1": "5c98f20714411a1d15a9971df1f963b864f60fe4b79a2f6c5a40b0b707b703f9",
+  "model_v2": "6ef40c9b0b1643617e60b4232eaab4034d6ce7f44ba5b99e3c41cb3d94fd63f6",
+  "model_v3": "3504654aaf8c24dce7646dbb9b3ec07be3fbfb0a580db062689c954b09987fb9"
+ },
+ "results": {
+  "random": {
+   "completions": 1,
+   "rate": 0.001,
+   "ci95": 0.0019590197548774234,
+   "mean_floor": 7.468,
+   "deaths": {
+    "normal": 533,
+    "elite": 325,
+    "boss": 141
+   },
+   "potions_per_run": 1.671,
+   "elites_per_run": 0.376,
+   "shop_buys_per_run": 0.0,
+   "rules": "v2",
+   "truncations": 0,
+   "seconds": 16
+  },
+  "heuristic_v1": {
+   "completions": 676,
+   "rate": 0.676,
+   "ci95": 0.02900694052119251,
+   "mean_floor": 15.746,
+   "deaths": {
+    "boss": 293,
+    "elite": 23,
+    "normal": 8
+   },
+   "potions_per_run": 0.0,
+   "elites_per_run": 0.779,
+   "shop_buys_per_run": 0.0,
+   "rules": "v2",
+   "truncations": 0,
+   "seconds": 28
+  },
+  "heuristic_v2": {
+   "completions": 824,
+   "rate": 0.824,
+   "ci95": 0.023603478523302454,
+   "mean_floor": 15.926,
+   "deaths": {
+    "boss": 166,
+    "elite": 7,
+    "normal": 3
+   },
+   "potions_per_run": 2.437,
+   "elites_per_run": 0.785,
+   "shop_buys_per_run": 0.0,
+   "rules": "v2",
+   "truncations": 0,
+   "seconds": 28
+  },
+  "heuristic_v3": {
+   "completions": 860,
+   "rate": 0.86,
+   "ci95": 0.021506479023773277,
+   "mean_floor": 15.981,
+   "deaths": {
+    "boss": 138,
+    "elite": 2
+   },
+   "potions_per_run": 2.285,
+   "elites_per_run": 0.235,
+   "shop_buys_per_run": 1.333,
+   "rules": "v3",
+   "truncations": 0,
+   "seconds": 26
+  },
+  "model_v1": {
+   "completions": 601,
+   "rate": 0.601,
+   "ci95": 0.030351471766621136,
+   "mean_floor": 15.664,
+   "deaths": {
+    "boss": 353,
+    "elite": 28,
+    "normal": 18
+   },
+   "potions_per_run": 0.009,
+   "elites_per_run": 0.793,
+   "shop_buys_per_run": 0.0,
+   "rules": "v2",
+   "truncations": 0,
+   "seconds": 95
+  },
+  "model_v2": {
+   "completions": 778,
+   "rate": 0.778,
+   "ci95": 0.025758606049241094,
+   "mean_floor": 15.752,
+   "deaths": {
+    "boss": 187,
+    "elite": 20,
+    "normal": 15
+   },
+   "potions_per_run": 2.893,
+   "elites_per_run": 0.799,
+   "shop_buys_per_run": 0.0,
+   "rules": "v2",
+   "truncations": 0,
+   "seconds": 84
+  },
+  "model_v3": {
+   "completions": 813,
+   "rate": 0.813,
+   "ci95": 0.024166966909399287,
+   "mean_floor": 15.913,
+   "deaths": {
+    "boss": 170,
+    "normal": 14,
+    "elite": 3
+   },
+   "potions_per_run": 2.748,
+   "elites_per_run": 0.232,
+   "shop_buys_per_run": 1.344,
+   "rules": "v3",
+   "truncations": 0,
+   "seconds": 80
+  }
+ },
+ "paired": {
+  "random_vs_heuristic_v1": {
+   "b_better": 675,
+   "a_better": 0,
+   "p_exact": 1.2758009537404886e-203
+  },
+  "random_vs_heuristic_v2": {
+   "b_better": 823,
+   "a_better": 0,
+   "p_exact": 3.5755558345213674e-248
+  },
+  "random_vs_heuristic_v3": {
+   "b_better": 859,
+   "a_better": 0,
+   "p_exact": 5.2031185398247434e-259
+  },
+  "random_vs_model_v1": {
+   "b_better": 600,
+   "a_better": 0,
+   "p_exact": 4.819839730205768e-181
+  },
+  "random_vs_model_v2": {
+   "b_better": 777,
+   "a_better": 0,
+   "p_exact": 2.5160737381238802e-234
+  },
+  "random_vs_model_v3": {
+   "b_better": 812,
+   "a_better": 0,
+   "p_exact": 7.322738349099761e-245
+  },
+  "heuristic_v1_vs_heuristic_v2": {
+   "b_better": 185,
+   "a_better": 37,
+   "p_exact": 7.300791075671824e-25
+  },
+  "heuristic_v1_vs_heuristic_v3": {
+   "b_better": 245,
+   "a_better": 61,
+   "p_exact": 2.7830346351702586e-27
+  },
+  "heuristic_v1_vs_model_v1": {
+   "b_better": 92,
+   "a_better": 167,
+   "p_exact": 3.6769510375421594e-06
+  },
+  "heuristic_v1_vs_model_v2": {
+   "b_better": 192,
+   "a_better": 90,
+   "p_exact": 1.201243756089063e-09
+  },
+  "heuristic_v1_vs_model_v3": {
+   "b_better": 241,
+   "a_better": 104,
+   "p_exact": 1.164928844739879e-13
+  },
+  "heuristic_v2_vs_heuristic_v3": {
+   "b_better": 113,
+   "a_better": 77,
+   "p_exact": 0.010918242384051936
+  },
+  "heuristic_v2_vs_model_v1": {
+   "b_better": 48,
+   "a_better": 271,
+   "p_exact": 6.701917177341583e-39
+  },
+  "heuristic_v2_vs_model_v2": {
+   "b_better": 69,
+   "a_better": 115,
+   "p_exact": 0.0008597408292289979
+  },
+  "heuristic_v2_vs_model_v3": {
+   "b_better": 114,
+   "a_better": 125,
+   "p_exact": 0.5178172686986395
+  },
+  "heuristic_v3_vs_model_v1": {
+   "b_better": 61,
+   "a_better": 320,
+   "p_exact": 1.6768661948445584e-43
+  },
+  "heuristic_v3_vs_model_v2": {
+   "b_better": 87,
+   "a_better": 169,
+   "p_exact": 3.3143393207024367e-07
+  },
+  "heuristic_v3_vs_model_v3": {
+   "b_better": 79,
+   "a_better": 126,
+   "p_exact": 0.0012589422935097368
+  },
+  "model_v1_vs_model_v2": {
+   "b_better": 244,
+   "a_better": 67,
+   "p_exact": 8.642648401138997e-25
+  },
+  "model_v1_vs_model_v3": {
+   "b_better": 297,
+   "a_better": 85,
+   "p_exact": 1.2070312159579057e-28
+  },
+  "model_v2_vs_model_v3": {
+   "b_better": 154,
+   "a_better": 119,
+   "p_exact": 0.0394162725261474
+  }
+ }
+}
