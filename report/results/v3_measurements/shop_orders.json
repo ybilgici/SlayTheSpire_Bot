@@ -1,0 +1,38 @@
+[
+ {
+  "order": [
+   "potion",
+   "card",
+   "remove",
+   "relic"
+  ],
+  "act1_complete_rate": 0.828
+ },
+ {
+  "order": [
+   "card",
+   "potion",
+   "remove",
+   "relic"
+  ],
+  "act1_complete_rate": 0.831
+ },
+ {
+  "order": [
+   "remove",
+   "card",
+   "potion",
+   "relic"
+  ],
+  "act1_complete_rate": 0.827
+ },
+ {
+  "order": [
+   "relic",
+   "potion",
+   "card",
+   "remove"
+  ],
+  "act1_complete_rate": 0.826
+ }
+]

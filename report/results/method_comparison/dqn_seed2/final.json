@@ -1,0 +1,13 @@
+{
+ "algo": "dqn",
+ "seed": 2,
+ "steps": 196608,
+ "train_seconds": 906,
+ "final_panel": {
+  "steps": 196608,
+  "epsilon": 0.05,
+  "win_rate": 0.93,
+  "mean_reward": 1.3126844368910582
+ },
+ "act1_complete": 0.505
+}

@@ -36,14 +36,14 @@ def validate_hp_model(model):
     return model
 
 
-def search(evaluator, seeds):
+def search(evaluator, seeds, grid=GRID):
     seeds = list(seeds)
     if len(seeds) < 2 or len(set(seeds)) != len(seeds):
         raise ValueError('Need at least two unique training seeds')
     if any(isinstance(s, bool) or not isinstance(s, int) or not 0 <= s < 100000 for s in seeds):
         raise ValueError('Use training seeds in [0, 100000), never validation/test seeds')
     episodes, ranking = [], []
-    for candidate, params in enumerate(GRID):
+    for candidate, params in enumerate(grid):
         outcomes = []
         for seed in seeds:
             result = evaluator.evaluate(copy.deepcopy(params), seed)
@@ -56,7 +56,7 @@ def search(evaluator, seeds):
                             act1_complete_rate=float(np.mean(outcomes))))
     # Declared tie-break, no extra tuning metric: first in fixed grid order.
     best = max(ranking, key=lambda r: r['act1_complete_rate'])
-    selected = {k: best[k] for k in ('boss_hp_frac', 'relic_value')}
+    selected = {k: best[k] for k in grid[0]}
     return selected, ranking, episodes
 
 
@@ -67,11 +67,11 @@ class MockNullPlanner:
         return dict(act1_complete=row['act1_complete'])
 
 
-def run(evaluator, seeds, output, *, mock=False, provenance=None):
+def run(evaluator, seeds, output, *, mock=False, provenance=None, grid=GRID):
     output = Path(output)
     if output.exists():
         raise FileExistsError(output)
-    selected, ranking, episodes = search(evaluator, seeds)
+    selected, ranking, episodes = search(evaluator, seeds, grid)
     output.mkdir(parents=True, exist_ok=False)
     write_csv(output / 'episodes.csv', episodes)
     write_csv(output / 'grid_results.csv', ranking)
@@ -79,7 +79,7 @@ def run(evaluator, seeds, output, *, mock=False, provenance=None):
     (output / filename).write_text(yaml.safe_dump(selected, sort_keys=False))
     report = dict(scope='mock-null-control' if mock else 'simulator-heuristic',
         objective='Maximize Act 1 completion rate on common training seeds',
-        tie_break='First candidate in fixed theta-then-relic grid order', selected=selected,
+        tie_break='First candidate in fixed grid order', selected=selected,
         grid=ranking, episode_seeds=sorted({r['episode_seed'] for r in episodes}),
         provenance=provenance or {},
         freeze_rule='Freeze planner and HP model before RL training; do not tune on held-out tests.',
