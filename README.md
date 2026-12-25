@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Environment** | *Slay the Spire* (Ironclad, Ascension 0, Act 1), simulated with [sts_lightspeed](https://github.com/gamerpuppy/sts_lightspeed) through our own Gymnasium wrapper `StsAct1Env` (Gymnasium 1.x); live demo in the real game through [CommunicationMod](https://github.com/ForgottenArbiter/CommunicationMod) |
-| **Members** | Yiğit Mecit Bilgici ({{STUDENT_NO_1}}), Süleyman {{SURNAME_2}} ({{STUDENT_NO_2}}), Ege Öznehir ({{STUDENT_NO_3}}) |
+| **Members** | Yiğit Mecit Bilgici (2365709), Süleyman Duran (2201687), Ege Öznehir (2365474) |
 | **Project website** | https://ybilgici.github.io/SlayTheSpire_Bot/ (source: `docs/index.html`) |
 | **Code** | this repository |
 
@@ -295,13 +295,21 @@ Live runs of our agent in the real game (CommunicationMod, no human input). The 
 
 ### The agent clears Act 1
 
-https://github.com/user-attachments/assets/REPLACE_WITH_act1_win
+
+
+https://github.com/user-attachments/assets/f30f741b-364a-4907-8429-014292fef67f
+
+
 
 *A live run that ends with the Act 1 boss defeated (2.5-minute clip).*
 
 ### Blooper: when the policy gets stuck
 
-https://github.com/user-attachments/assets/REPLACE_WITH_blooper
+
+
+https://github.com/user-attachments/assets/17826a4e-2990-43c8-b92e-96ab2103b3f3
+
+
 
 *Skip to the 4:00 mark.* On the boss floor, with only a single 21-HP slime left, the agent keeps blocking and ending its turn instead of attacking: the slime is still at its full 21 HP on turn 22, while the agent is worn down from 19 to 7 HP. This is the kind of degenerate loop a learned policy can fall into. A likely cause is our reward (Eq. 2): it punishes HP loss, blocking always avoids some of it, and the state barely changes from turn to turn, so the policy can keep repeating the same "safe" action without ever ending the fight.
 
