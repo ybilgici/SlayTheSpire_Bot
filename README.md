@@ -1,6 +1,6 @@
 # Learning to Clear Act 1 of *Slay the Spire* with Reinforcement Learning
 
-**CMP4501 Introduction to Artificial Intelligence and Expert Systems, Fall 2026, Group {{GROUP_NO}}**
+**CMP4501 Introduction to Artificial Intelligence and Expert Systems, Fall 2026, Group 7**
 
 | | |
 |---|---|
